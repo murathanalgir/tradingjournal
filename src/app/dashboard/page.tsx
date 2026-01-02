@@ -1,3 +1,5 @@
+// TODO: LOGOUT EKLENECEK, ANASAYFA DUZENLENECEK BAYS
+
 "use client";
 
 import { useState } from "react";
@@ -6,6 +8,10 @@ import { TradeDialog } from "@/components/trade-dialog";
 import { TradeList } from "@/components/trade-list";
 import { ChartsSection } from "@/components/charts-section"; // Yeni import
 import { CalendarView } from "@/components/calendar-view";
+import { CsvImporter } from "@/components/csv-importer";
+import { UserNav } from "@/components/user-nav";
+import { BarChart3 } from "lucide-react";
+import Link from "next/link";
 
 export default function DashboardPage() {
   const [refreshKey, setRefreshKey] = useState(0);
@@ -15,34 +21,69 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="container mx-auto p-8 space-y-8 pb-20">
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
-          <p className="text-muted-foreground">
-            Finansal durumunuzun genel özeti.
-          </p>
+    <div className="min-h-screen bg-gray-50/50 dark:bg-gray-900/50">
+      {/* --- ÜST HEADER ÇUBUĞU --- */}
+      <header className="sticky top-0 z-30 flex h-16 items-center border-b bg-white px-6 shadow-sm dark:bg-gray-950 dark:border-gray-800">
+        <div className="flex items-center gap-2 font-bold text-xl mr-auto">
+          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white">
+            <BarChart3 className="w-5 h-5" />
+          </div>
+          <span className="hidden md:inline-block">TradeJournal</span>
         </div>
-        <TradeDialog onTradeAdded={handleTradeAdded} />
-      </div>
 
-      {/* Hesap Kartları */}
-      <AccountManager />
+        <nav className="hidden md:flex items-center gap-6 mx-6">
+          <Link
+            href="/dashboard"
+            className="text-sm font-medium transition-colors hover:text-primary"
+          >
+            Dashboard
+          </Link>
+          <Link
+            href="/analytics"
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+          >
+            Analizler
+          </Link>
+        </nav>
 
-      {/* YENİ: Grafikler Bölümü */}
-      <ChartsSection refreshTrigger={refreshKey} />
-      <div className="grid gap-4">
-        <h3 className="text-lg font-semibold leading-none tracking-tight">
-          Performans Takvimi
-        </h3>
-        <CalendarView refreshTrigger={refreshKey} />
-      </div>
-      {/* İşlem Listesi */}
-      <div className="rounded-lg border bg-card text-card-foreground shadow-sm p-6">
-        <h3 className="text-lg font-semibold leading-none tracking-tight mb-6">
-          İşlem Geçmişi
-        </h3>
-        <TradeList refreshTrigger={refreshKey} />
+        {/* Sağ Taraftaki Kullanıcı Menüsü */}
+        <UserNav />
+      </header>
+
+      {/* --- ANA İÇERİK --- */}
+      <div className="container mx-auto p-4 md:p-8 space-y-8 pb-20">
+        {/* Butonlar Alanı */}
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+            <p className="text-muted-foreground">
+              Finansal durumunuzun genel özeti.
+            </p>
+          </div>
+
+          <div className="flex gap-2 w-full md:w-auto">
+            <CsvImporter onImportComplete={handleTradeAdded} />
+            <TradeDialog onTradeAdded={handleTradeAdded} />
+          </div>
+        </div>
+
+        {/* Diğer Bileşenler Aynen Kalıyor */}
+        <AccountManager />
+        <ChartsSection refreshTrigger={refreshKey} />
+
+        <div className="grid gap-4">
+          <h3 className="text-lg font-semibold leading-none tracking-tight">
+            Performans Takvimi
+          </h3>
+          <CalendarView refreshTrigger={refreshKey} />
+        </div>
+
+        <div className="rounded-lg border bg-card text-card-foreground shadow-sm p-6">
+          <h3 className="text-lg font-semibold leading-none tracking-tight mb-6">
+            İşlem Geçmişi
+          </h3>
+          <TradeList refreshTrigger={refreshKey} />
+        </div>
       </div>
     </div>
   );

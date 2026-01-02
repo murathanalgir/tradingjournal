@@ -1,12 +1,14 @@
-"use client"; // Bu bir Client Component çünkü kullanıcı etkileşimi (tıklama, yazma) var.
+"use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabase } from "@/lib/supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Loader2 } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -15,85 +17,151 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Giriş Yapma Fonksiyonu
+  // GİRİŞ YAPMA (LOGIN)
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError(null);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
 
-    if (error) {
-      setError(error.message);
-      setLoading(false);
-    } else {
-      // Başarılıysa dashboard'a yönlendir
+      if (error) {
+        throw error;
+      }
+
+      // Başarılı ise:
+      router.refresh(); // Server componentlerin kullanıcıyı tanıması için yenile
       router.push("/dashboard");
+      
+    } catch (err: any) {
+      setError(err.message || "Giriş yapılırken hata oluştu.");
+      setLoading(false); // Hata varsa loading'i durdur
     }
   };
 
-  // Kayıt Olma Fonksiyonu
-  const handleSignUp = async () => {
+  // KAYIT OLMA (REGISTER)
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
     setLoading(true);
     setError(null);
 
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-    });
+    try {
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          // E-posta doğrulama kapalıysa direkt giriş yapmış sayılır
+          // Açık ise kullanıcıya mail onayı gitmesi gerekir
+        }
+      });
 
-    if (error) {
-      setError(error.message);
-    } else {
-      setError("Kayıt başarılı! Lütfen e-postanızı kontrol edip onaylayın (veya giriş yapmayı deneyin).");
+      if (error) {
+        throw error;
+      }
+
+      // Kayıt başarılı olduğunda genelde otomatik giriş yapılır
+      // Ancak garanti olsun diye tekrar login deneyebiliriz veya direkt yönlendiririz
+      router.refresh();
+      router.push("/dashboard");
+
+    } catch (err: any) {
+      setError(err.message || "Kayıt olurken hata oluştu.");
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
-    <div className="flex h-screen w-full items-center justify-center bg-gray-100 dark:bg-gray-900">
-      <Card className="w-[350px]">
-        <CardHeader>
-          <CardTitle>Trade Journal</CardTitle>
-          <CardDescription>İşlemlerinizi takip etmeye başlayın.</CardDescription>
+    <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 px-4">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl font-bold">TradeJournal</CardTitle>
+          <CardDescription>
+            İşlemlerinizi takip etmeye başlamak için giriş yapın.
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="ornek@mail.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Şifre</Label>
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
-            
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "İşleniyor..." : "Giriş Yap"}
-            </Button>
-          </form>
+          <Tabs defaultValue="login" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 mb-4">
+              <TabsTrigger value="login">Giriş Yap</TabsTrigger>
+              <TabsTrigger value="register">Kayıt Ol</TabsTrigger>
+            </TabsList>
+
+            {/* --- ERROR MESSAGE --- */}
+            {error && (
+              <div className="mb-4 p-3 text-sm text-red-500 bg-red-50 border border-red-200 rounded-md">
+                {error}
+              </div>
+            )}
+
+            {/* --- LOGIN FORM --- */}
+            <TabsContent value="login">
+              <form onSubmit={handleLogin} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="email">E-posta</Label>
+                  <Input 
+                    id="email" 
+                    type="email" 
+                    placeholder="ornek@mail.com" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="password">Şifre</Label>
+                  <Input 
+                    id="password" 
+                    type="password" 
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required 
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={loading}>
+                  {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  {loading ? "Giriş Yapılıyor..." : "Giriş Yap"}
+                </Button>
+              </form>
+            </TabsContent>
+
+            {/* --- REGISTER FORM --- */}
+            <TabsContent value="register">
+              <form onSubmit={handleRegister} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="reg-email">E-posta</Label>
+                  <Input 
+                    id="reg-email" 
+                    type="email" 
+                    placeholder="ornek@mail.com" 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="reg-password">Şifre</Label>
+                  <Input 
+                    id="reg-password" 
+                    type="password" 
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required 
+                  />
+                </div>
+                <Button type="submit" className="w-full" disabled={loading}>
+                  {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                  {loading ? "Hesap Oluşturuluyor..." : "Kayıt Ol"}
+                </Button>
+              </form>
+            </TabsContent>
+          </Tabs>
         </CardContent>
-        <CardFooter className="flex justify-center">
-          <Button variant="link" onClick={handleSignUp} disabled={loading} className="text-sm text-gray-500">
-            Hesabın yok mu? Kayıt Ol
-          </Button>
+        <CardFooter className="flex justify-center text-xs text-gray-500">
+          Güvenli giriş sistemi
         </CardFooter>
       </Card>
     </div>

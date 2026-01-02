@@ -33,23 +33,26 @@ export default function AnalyticsPage() {
     calculateAnalytics();
   }, []);
 
-  const calculateAnalytics = async () => {
-    // Sadece KAPALI işlemleri çekiyoruz
-    const { data: trades } = await supabase
+  // Sadece KAPALI işlemleri çekiyoruz
+    const { data } = await supabase
       .from("trades")
       .select("*")
       .eq("status", "CLOSED");
 
-    if (!trades) {
+    if (!data) {
       setLoading(false);
       return;
     }
+
+    // --- DÜZELTME BURADA ---
+    // TypeScript'e gelen verinin tipini 'any' olarak zorluyoruz ki 'tags' hatası vermesin.
+    const trades = data as any[]; 
 
     // 1. ETİKET ANALİZİ (TAGS)
     const tagMap: Record<string, { pnl: number; count: number }> = {};
     
     trades.forEach((trade) => {
-      const tags = trade.tags || []; // tags null ise boş dizi al
+      const tags = trade.tags || []; 
       tags.forEach((tag: string) => {
         if (!tagMap[tag]) tagMap[tag] = { pnl: 0, count: 0 };
         tagMap[tag].pnl += trade.pnl || 0;
@@ -57,10 +60,10 @@ export default function AnalyticsPage() {
       });
     });
 
-    // Objeyi diziye çevir ve sırala (En çok kazandıran/kaybettiren)
+    // Objeyi diziye çevir ve sırala
     const tagStats = Object.entries(tagMap)
       .map(([tag, val]) => ({ tag, ...val }))
-      .sort((a, b) => b.pnl - a.pnl); // PnL'e göre azalan sırala
+      .sort((a, b) => b.pnl - a.pnl);
 
     // 2. PARİTE ANALİZİ (PAIRS)
     const pairMap: Record<string, number> = {};
@@ -72,7 +75,7 @@ export default function AnalyticsPage() {
     const pairStats = Object.entries(pairMap)
       .map(([pair, pnl]) => ({ pair, pnl }))
       .sort((a, b) => b.pnl - a.pnl)
-      .slice(0, 5); // İlk 5 pariteyi al
+      .slice(0, 5);
 
     // 3. YÖN ANALİZİ (LONG vs SHORT)
     let longPnl = 0;

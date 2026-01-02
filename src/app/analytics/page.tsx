@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
-import { UserNav } from "@/components/user-nav"; // Header için
+import { UserNav } from "@/components/user-nav";
 import { BarChart3, TrendingUp, TrendingDown, Activity } from "lucide-react";
+import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   BarChart,
@@ -15,14 +16,12 @@ import {
   Legend,
   ResponsiveContainer,
   Cell,
-  PieChart,
-  Pie
 } from "recharts";
 
 type AnalyticsData = {
   tagStats: { tag: string; pnl: number; count: number }[];
   pairStats: { pair: string; pnl: number }[];
-  directionStats: { name: string; value: number }[]; // Long vs Short PnL dağılımı
+  directionStats: { name: string; value: number }[];
 };
 
 export default function AnalyticsPage() {
@@ -33,7 +32,8 @@ export default function AnalyticsPage() {
     calculateAnalytics();
   }, []);
 
-  // Sadece KAPALI işlemleri çekiyoruz
+  const calculateAnalytics = async () => {
+    // Sadece KAPALI işlemleri çekiyoruz
     const { data } = await supabase
       .from("trades")
       .select("*")
@@ -44,9 +44,8 @@ export default function AnalyticsPage() {
       return;
     }
 
-    // --- DÜZELTME BURADA ---
-    // TypeScript'e gelen verinin tipini 'any' olarak zorluyoruz ki 'tags' hatası vermesin.
-    const trades = data as any[]; 
+    // --- DÜZELTME: TypeScript hatasını önlemek için 'any' dönüşümü ---
+    const trades = data as any[];
 
     // 1. ETİKET ANALİZİ (TAGS)
     const tagMap: Record<string, { pnl: number; count: number }> = {};
@@ -80,7 +79,7 @@ export default function AnalyticsPage() {
     // 3. YÖN ANALİZİ (LONG vs SHORT)
     let longPnl = 0;
     let shortPnl = 0;
-    trades.forEach(t => {
+    trades.forEach((t) => {
        if(t.direction === "LONG") longPnl += t.pnl || 0;
        else shortPnl += t.pnl || 0;
     });
@@ -98,21 +97,31 @@ export default function AnalyticsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50/50 dark:bg-gray-900/50">
-      {/* HEADER (Dashboard ile aynı) */}
+      {/* HEADER */}
       <header className="sticky top-0 z-30 flex h-16 items-center border-b bg-white px-6 shadow-sm dark:bg-gray-950 dark:border-gray-800">
         <div className="flex items-center gap-2 font-bold text-xl mr-auto">
           <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white">
             <BarChart3 className="w-5 h-5" />
           </div>
-          <span>TradeJournal Analiz</span>
+          <span className="hidden md:inline-block">TradeJournal Analiz</span>
         </div>
+        
+        {/* Navigasyon Linkleri */}
+        <nav className="hidden md:flex items-center gap-6 mx-6">
+            <Link href="/dashboard" className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
+              Dashboard
+            </Link>
+            <Link href="/analytics" className="text-sm font-medium transition-colors hover:text-primary">
+              Analizler
+            </Link>
+        </nav>
+
         <UserNav />
       </header>
 
       <div className="container mx-auto p-8 space-y-8">
         <h1 className="text-3xl font-bold">Performans Analizi</h1>
 
-        {/* --- GRAFİKLER BÖLÜMÜ --- */}
         <div className="grid gap-4 md:grid-cols-2">
           
           {/* 1. ETİKET PERFORMANSI (Bar Chart) */}
@@ -164,7 +173,7 @@ export default function AnalyticsPage() {
                    <CartesianGrid strokeDasharray="3 3" horizontal={false} opacity={0.2}/>
                    <XAxis type="number" hide />
                    <YAxis dataKey="pair" type="category" width={80} className="font-bold" />
-                   <Tooltip formatter={(val:number) => `$${val.toFixed(2)}`} />
+                   <Tooltip formatter={(val: number) => `$${val.toFixed(2)}`} />
                    <Bar dataKey="pnl" fill="#3b82f6" radius={[0, 4, 4, 0]} barSize={20}>
                       {data?.pairStats.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.pnl >= 0 ? "#3b82f6" : "#f59e0b"} />
@@ -175,7 +184,7 @@ export default function AnalyticsPage() {
             </CardContent>
           </Card>
 
-          {/* 3. LONG vs SHORT (Pasta Grafik yerine Bar karşılaştırma daha net olur) */}
+          {/* 3. YÖN ANALİZİ (LONG vs SHORT) */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -192,7 +201,7 @@ export default function AnalyticsPage() {
                     </div>
                     <div 
                       className={`h-32 w-16 mt-4 rounded-t-lg mx-auto ${stat.value >= 0 ? "bg-green-100" : "bg-red-100"}`}
-                      style={{ height: `${Math.min(Math.abs(stat.value) / 10, 150)}px` }} // Yalandan yükseklik ayarı
+                      style={{ height: `${Math.min(Math.abs(stat.value) / 10, 150)}px` }} 
                     ></div>
                  </div>
                ))}

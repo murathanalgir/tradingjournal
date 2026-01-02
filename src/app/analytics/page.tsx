@@ -44,7 +44,6 @@ export default function AnalyticsPage() {
       return;
     }
 
-    // --- DÜZELTME: TypeScript hatasını önlemek için 'any' dönüşümü ---
     const trades = data as any[];
 
     // 1. ETİKET ANALİZİ (TAGS)
@@ -139,8 +138,9 @@ export default function AnalyticsPage() {
                     <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                     <XAxis dataKey="tag" />
                     <YAxis tickFormatter={(val) => `$${val}`} />
+                    {/* DÜZELTME BURADA: value: number yerine value: any */}
                     <Tooltip 
-                      formatter={(value: number) => [`$${value.toFixed(2)}`, "Kâr/Zarar"]}
+                      formatter={(value: any) => [`$${Number(value).toFixed(2)}`, "Kâr/Zarar"]}
                       cursor={{fill: 'transparent'}}
                     />
                     <Legend />
@@ -173,7 +173,8 @@ export default function AnalyticsPage() {
                    <CartesianGrid strokeDasharray="3 3" horizontal={false} opacity={0.2}/>
                    <XAxis type="number" hide />
                    <YAxis dataKey="pair" type="category" width={80} className="font-bold" />
-                   <Tooltip formatter={(val: number) => `$${val.toFixed(2)}`} />
+                   {/* DÜZELTME BURADA: value: number yerine value: any */}
+                   <Tooltip formatter={(val: any) => `$${Number(val).toFixed(2)}`} />
                    <Bar dataKey="pnl" fill="#3b82f6" radius={[0, 4, 4, 0]} barSize={20}>
                       {data?.pairStats.map((entry, index) => (
                         <Cell key={`cell-${index}`} fill={entry.pnl >= 0 ? "#3b82f6" : "#f59e0b"} />

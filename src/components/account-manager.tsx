@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useTranslations } from "next-intl";
 
 // Tip tanımını basit tutalım
 type Account = {
@@ -31,6 +32,7 @@ type Account = {
 };
 
 export function AccountManager() {
+  const t = useTranslations("AccountManager");
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [selectedAccount, setSelectedAccount] = useState<string>("");
   const [open, setOpen] = useState(false);
@@ -85,7 +87,7 @@ export function AccountManager() {
       setNewAccountName("");
       setOpen(false);
     } catch (error: any) {
-      alert("Hesap eklenirken hata: " + error.message);
+      alert(t("error") + ": " + error.message);
     } finally {
       setLoading(false);
     }
@@ -98,11 +100,11 @@ export function AccountManager() {
           <Wallet className="w-5 h-5" />
         </div>
         <div className="flex flex-col">
-          <span className="text-xs text-muted-foreground font-medium">Aktif Hesap</span>
+          <span className="text-xs text-muted-foreground font-medium">{t("activeAccount")}</span>
           
           <Select value={selectedAccount} onValueChange={setSelectedAccount}>
             <SelectTrigger className="w-[180px] h-8 border-none shadow-none p-0 focus:ring-0 font-bold text-lg">
-              <SelectValue placeholder="Hesap Seç" />
+              <SelectValue placeholder={t("selectAccount")} />
             </SelectTrigger>
             <SelectContent>
               {accounts.map((acc) => (
@@ -120,33 +122,33 @@ export function AccountManager() {
           <DialogTrigger asChild>
             <Button variant="outline" size="sm" className="gap-2">
               <Plus className="w-4 h-4" />
-              Yeni Hesap
+              {t("newAccount")}
             </Button>
           </DialogTrigger>
           <DialogContent className="sm:max-w-[425px]">
             <DialogHeader>
-              <DialogTitle>Yeni Portföy Hesabı</DialogTitle>
+              <DialogTitle>{t("dialogTitle")}</DialogTitle>
               <DialogDescription>
-                Farklı borsalar veya stratejiler için ayrı hesaplar oluşturun.
+                {t("dialogDescription")}
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="name" className="text-right">
-                  Hesap Adı
+                  {t("accountName")}
                 </Label>
                 <Input
                   id="name"
                   value={newAccountName}
                   onChange={(e) => setNewAccountName(e.target.value)}
-                  placeholder="Örn: Binance Vadeli"
+                  placeholder={t("placeholder")}
                   className="col-span-3"
                 />
               </div>
             </div>
             <DialogFooter>
               <Button onClick={handleAddAccount} disabled={loading}>
-                {loading ? "Ekleniyor..." : "Oluştur"}
+                {loading ? t("adding") : t("create")}
               </Button>
             </DialogFooter>
           </DialogContent>

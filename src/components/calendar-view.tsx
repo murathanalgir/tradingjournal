@@ -10,14 +10,14 @@ import {
   endOfWeek, 
   eachDayOfInterval, 
   isSameMonth, 
-  isSameDay, 
   addMonths, 
   subMonths 
 } from "date-fns";
-import { tr } from "date-fns/locale"; // Türkçe takvim için
+import { tr, enUS } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useTranslations, useLocale } from "next-intl";
 
 type DailyPnL = {
   date: string; // "2024-01-05" formatında
@@ -26,6 +26,10 @@ type DailyPnL = {
 };
 
 export function CalendarView({ refreshTrigger }: { refreshTrigger: number }) {
+  const t = useTranslations("CalendarView");
+  const locale = useLocale();
+  const dateLocale = locale === "tr" ? tr : enUS;
+  
   const [currentDate, setCurrentDate] = useState(new Date()); // Şu an hangi ayı gösteriyoruz?
   const [dailyData, setDailyData] = useState<DailyPnL[]>([]);
   const [loading, setLoading] = useState(true);
@@ -87,12 +91,18 @@ export function CalendarView({ refreshTrigger }: { refreshTrigger: number }) {
     end: endDate,
   });
 
+  // Haftanın günlerini dinamik olarak oluştur (Pzt, Sal...)
+  const weekDays = eachDayOfInterval({
+    start: startOfWeek(new Date(), { weekStartsOn: 1 }),
+    end: endOfWeek(new Date(), { weekStartsOn: 1 })
+  }).map(day => format(day, "EEE", { locale: dateLocale }));
+
   const nextMonth = () => setCurrentDate(addMonths(currentDate, 1));
   const prevMonth = () => setCurrentDate(subMonths(currentDate, 1));
 
   // Para formatlama
   const formatMoney = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
+    return new Intl.NumberFormat(locale === "tr" ? "tr-TR" : "en-US", {
       style: "currency",
       currency: "USD",
       maximumFractionDigits: 0, // Küsürat gösterme, sığmaz
@@ -103,7 +113,7 @@ export function CalendarView({ refreshTrigger }: { refreshTrigger: number }) {
     <Card className="w-full">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
         <CardTitle className="text-xl font-bold capitalize">
-          {format(currentDate, "MMMM yyyy", { locale: tr })}
+          {format(currentDate, "MMMM yyyy", { locale: dateLocale })}
         </CardTitle>
         <div className="flex gap-2">
           <Button variant="outline" size="icon" onClick={prevMonth}>
@@ -117,7 +127,7 @@ export function CalendarView({ refreshTrigger }: { refreshTrigger: number }) {
       <CardContent>
         {/* Gün İsimleri (Pzt, Sal...) */}
         <div className="grid grid-cols-7 mb-2 text-center text-sm font-medium text-gray-500">
-          {["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"].map((day) => (
+          {weekDays.map((day) => (
             <div key={day}>{day}</div>
           ))}
         </div>
@@ -165,7 +175,7 @@ export function CalendarView({ refreshTrigger }: { refreshTrigger: number }) {
                       {dayData.total > 0 ? "+" : ""}{formatMoney(dayData.total)}
                     </div>
                     <div className="text-[10px] text-gray-500 mt-1">
-                      {dayData.count} İşlem
+                      {t("tradeCount", { count: dayData.count })}
                     </div>
                   </div>
                 )}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
-import { tr } from "date-fns/locale";
+import { tr, enUS } from "date-fns/locale";
 import {
   LineChart,
   Line,
@@ -18,6 +18,7 @@ import {
   Legend
 } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useTranslations, useLocale } from "next-intl";
 
 // Veri Tipi
 type TradeData = {
@@ -33,6 +34,10 @@ type ChartData = {
 };
 
 export function ChartsSection({ refreshTrigger }: { refreshTrigger: number }) {
+  const t = useTranslations("ChartsSection");
+  const locale = useLocale();
+  const dateLocale = locale === "tr" ? tr : enUS;
+
   const [lineData, setLineData] = useState<ChartData[]>([]);
   const [winLossData, setWinLossData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -60,7 +65,7 @@ export function ChartsSection({ refreshTrigger }: { refreshTrigger: number }) {
     const processedLineData = trades.map((trade) => {
       runningTotal += trade.pnl || 0;
       return {
-        date: format(new Date(trade.created_at), "dd MMM", { locale: tr }),
+        date: format(new Date(trade.created_at), "dd MMM", { locale: dateLocale }),
         totalPnl: runningTotal, // O tarihteki toplam bakiye değişimi
       };
     });
@@ -70,8 +75,8 @@ export function ChartsSection({ refreshTrigger }: { refreshTrigger: number }) {
     const losses = trades.filter((t) => (t.pnl || 0) <= 0).length;
 
     const processedPieData = [
-      { name: "Kazanç (Win)", value: wins },
-      { name: "Kayıp (Loss)", value: losses },
+      { name: t("win"), value: wins },
+      { name: t("loss"), value: losses },
     ];
 
     setLineData(processedLineData);
@@ -81,7 +86,7 @@ export function ChartsSection({ refreshTrigger }: { refreshTrigger: number }) {
 
   const COLORS = ["#22c55e", "#ef4444"]; // Yeşil ve Kırmızı
 
-  if (loading) return <div>Grafikler yükleniyor...</div>;
+  if (loading) return <div>{t("loading")}</div>;
   if (lineData.length === 0) return null; // Veri yoksa gösterme
 
   return (
@@ -90,7 +95,7 @@ export function ChartsSection({ refreshTrigger }: { refreshTrigger: number }) {
       {/* 1. KÜMÜLATİF PNL GRAFİĞİ (SOL TARAFTA GENİŞ ALAN) */}
       <Card className="col-span-4">
         <CardHeader>
-          <CardTitle>Bakiye Gelişimi (Equity Curve)</CardTitle>
+          <CardTitle>{t("equityCurve")}</CardTitle>
         </CardHeader>
         <CardContent className="pl-2">
           <div className="h-[300px] w-full">
@@ -113,7 +118,7 @@ export function ChartsSection({ refreshTrigger }: { refreshTrigger: number }) {
                 />
                 <Tooltip 
                   contentStyle={{ backgroundColor: "#1f2937", border: "none", color: "#fff" }}
-                  formatter={(value: any) => [`$${Number(value).toFixed(2)}`, "Toplam Kâr"]}
+                  formatter={(value: any) => [`$${Number(value).toFixed(2)}`, t("totalPnl")]}
                 />
                 <Line
                   type="monotone"
@@ -132,7 +137,7 @@ export function ChartsSection({ refreshTrigger }: { refreshTrigger: number }) {
       {/* 2. WIN / LOSS PASTA GRAFİĞİ (SAĞ TARAFTA) */}
       <Card className="col-span-3">
         <CardHeader>
-          <CardTitle>Başarı Oranı (Win Rate)</CardTitle>
+          <CardTitle>{t("winRate")}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="h-[300px] w-full">

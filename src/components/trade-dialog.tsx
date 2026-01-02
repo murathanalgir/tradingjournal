@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TagInput } from "@/components/ui/tag-input";
 import { Textarea } from "@/components/ui/textarea";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -39,9 +40,9 @@ import { Card, CardContent } from "@/components/ui/card";
 
 // Form Şeması
 const formSchema = z.object({
-  account_id: z.string().min(1, "Lütfen bir hesap seçin"),
-  strategy_id: z.string().optional(), // Yeni alan
-  pair: z.string().min(2, "Parite adı çok kısa"),
+  account_id: z.string().min(1, "selectAccount"), // Translation key
+  strategy_id: z.string().optional(),
+  pair: z.string().min(2, "shortPairName"), // Translation key
   direction: z.enum(["LONG", "SHORT"]),
   status: z.enum(["OPEN", "CLOSED"]),
   entry_price: z.coerce.number().positive(),
@@ -51,11 +52,10 @@ const formSchema = z.object({
   tags: z.array(z.string()).optional(),
 });
 
-// Düzenlenecek verinin tipi (TradeList'ten gelecek)
 type TradeData = {
   id: string;
   account_id: string;
-  strategy_id?: string | null; // Yeni alan
+  strategy_id?: string | null;
   pair: string;
   direction: "LONG" | "SHORT";
   status: "OPEN" | "CLOSED";
@@ -68,13 +68,15 @@ type TradeData = {
 
 interface TradeDialogProps {
   onTradeAdded?: () => void;
-  tradeToEdit?: TradeData; // Eğer bu gelirse "Düzenleme Modu"ndayız demektir
+  tradeToEdit?: TradeData;
 }
 
 type Strategy = Database["public"]["Tables"]["strategies"]["Row"];
 type StrategyRule = Database["public"]["Tables"]["strategy_rules"]["Row"];
 
 export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
+  const t = useTranslations("TradeDialog");
+  const tCommon = useTranslations("Common");
   const [open, setOpen] = useState(false);
   const [accounts, setAccounts] = useState<
     Database["public"]["Tables"]["accounts"]["Row"][]
@@ -93,11 +95,10 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
       notes: "",
       screenshot_url: "",
       tags: [],
-      strategy_id: "none", // Default value
+      strategy_id: "none",
     },
   });
 
-  // Seçilen stratejiyi izle ve kuralları çek
   const selectedStrategyId = form.watch("strategy_id");
 
   useEffect(() => {
@@ -117,7 +118,6 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
     }
   }, [selectedStrategyId]);
 
-  // Modal açılınca hesapları ve stratejileri çek
   useEffect(() => {
     if (open) {
       const fetchData = async () => {
@@ -130,7 +130,6 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
       fetchData();
 
       if (tradeToEdit) {
-        // Formu eski verilerle doldur
         form.reset({
           account_id: tradeToEdit.account_id,
           strategy_id: tradeToEdit.strategy_id || "none",
@@ -144,7 +143,6 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
           tags: tradeToEdit.tags || [],
         });
       } else {
-        // Yeni ekleme moduysa formu temizle
         form.reset({
           pair: "",
           direction: "LONG",
@@ -170,8 +168,6 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
     const strategyIdToSave = values.strategy_id === "none" ? null : values.strategy_id;
 
     if (tradeToEdit) {
-      // GÜNCELLEME (UPDATE)
-      // TypeScript hatasını aşmak için 'as any' kullanıyoruz
       const res = await (supabase.from("trades") as any)
         .update({
           account_id: values.account_id,
@@ -188,7 +184,6 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
         .eq("id", tradeToEdit.id);
       error = res.error;
     } else {
-      // YENİ EKLEME (INSERT)
       const res = await (supabase.from("trades") as any).insert({
         user_id: user.id,
         account_id: values.account_id,
@@ -206,7 +201,7 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
     }
 
     if (error) {
-      alert("Hata: " + error.message);
+      alert(tCommon("error") + ": " + error.message);
     } else {
       setOpen(false);
       form.reset();
@@ -218,37 +213,35 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {tradeToEdit ? (
-          // Düzenleme butonu (Dropdown içinde kullanılacak)
           <div className="relative flex cursor-default select-none items-center rounded-sm px-2 py-1.5 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground w-full">
-            <Pencil className="mr-2 h-4 w-4" /> Düzenle
+            <Pencil className="mr-2 h-4 w-4" /> {tCommon("edit")}
           </div>
         ) : (
-          // Yeni Ekleme butonu (Dashboard üstünde)
           <Button>
-            <Plus className="mr-2 h-4 w-4" /> Yeni Trade Ekle
+            <Plus className="mr-2 h-4 w-4" /> {t("newTrade")}
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            {tradeToEdit ? "İşlemi Düzenle" : "Yeni İşlem Girişi"}
+            {tradeToEdit ? t("editTrade") : t("newTrade")}
           </DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {/* HESAP SEÇİMİ */}
+            {/* ACCOUNT SELECTION */}
             <FormField
               control={form.control}
               name="account_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Hesap / Cüzdan</FormLabel>
+                  <FormLabel>{t("account")}</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Hesap Seçin" />
+                        <SelectValue placeholder={t("selectAccount")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -259,26 +252,28 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
                       ))}
                     </SelectContent>
                   </Select>
-                  <FormMessage />
+                  <FormMessage>
+                    {form.formState.errors.account_id?.message && t(`errors.${form.formState.errors.account_id.message}`)}
+                  </FormMessage>
                 </FormItem>
               )}
             />
 
-            {/* STRATEJİ SEÇİMİ */}
+            {/* STRATEGY SELECTION */}
             <FormField
               control={form.control}
               name="strategy_id"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Strateji (Opsiyonel)</FormLabel>
+                  <FormLabel>{t("strategy")}</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Strateji Seçin" />
+                        <SelectValue placeholder={t("selectStrategy")} />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="none">Strateji Yok</SelectItem>
+                      <SelectItem value="none">{t("noStrategy")}</SelectItem>
                       {strategies.map((strat) => (
                         <SelectItem key={strat.id} value={strat.id}>
                           {strat.name}
@@ -291,11 +286,11 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
               )}
             />
 
-            {/* STRATEJİ KURALLARI (CHECKLIST) */}
+            {/* STRATEGY RULES */}
             {selectedStrategyRules.length > 0 && (
               <Card className="bg-blue-50 border-blue-200">
                 <CardContent className="p-3 space-y-2">
-                  <div className="text-xs font-bold text-blue-700 mb-2">STRATEJİ KURALLARI</div>
+                  <div className="text-xs font-bold text-blue-700 mb-2">{t("strategyRules")}</div>
                   {selectedStrategyRules.map((rule) => (
                     <div key={rule.id} className="flex items-start gap-2">
                       <div className="mt-0.5">
@@ -308,17 +303,19 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
               </Card>
             )}
 
-            {/* PARİTE */}
+            {/* PAIR */}
             <FormField
               control={form.control}
               name="pair"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Parite (Symbol)</FormLabel>
+                  <FormLabel>{t("pair")}</FormLabel>
                   <FormControl>
                     <Input placeholder="BTC/USDT" {...field} />
                   </FormControl>
-                  <FormMessage />
+                  <FormMessage>
+                     {form.formState.errors.pair?.message && t(`errors.${form.formState.errors.pair.message}`)}
+                  </FormMessage>
                 </FormItem>
               )}
             />
@@ -329,12 +326,12 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
                 name="direction"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Yön</FormLabel>
+                    <FormLabel>{t("direction")}</FormLabel>
                     <FormControl>
                       <RadioGroup
                         onValueChange={field.onChange}
                         defaultValue={field.value}
-                        value={field.value} // Value prop'unu eklemeyi unutmayın
+                        value={field.value}
                         className="flex space-x-4"
                       >
                         <FormItem className="flex items-center space-x-2">
@@ -365,7 +362,7 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
                 name="status"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Durum</FormLabel>
+                    <FormLabel>{t("status")}</FormLabel>
                     <Select
                       onValueChange={field.onChange}
                       value={field.value}
@@ -373,14 +370,14 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
                     >
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Durum" />
+                          <SelectValue placeholder={t("status")} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="OPEN">
-                          Açık (Devam Ediyor)
+                          {t("open")}
                         </SelectItem>
-                        <SelectItem value="CLOSED">Kapandı</SelectItem>
+                        <SelectItem value="CLOSED">{t("closed")}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -395,7 +392,7 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
                 name="entry_price"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Giriş Fiyatı</FormLabel>
+                    <FormLabel>{t("entryPrice")}</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.0000001" {...field} />
                     </FormControl>
@@ -408,7 +405,7 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
                 name="quantity"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Miktar (Size)</FormLabel>
+                    <FormLabel>{t("quantity")}</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.001" {...field} />
                     </FormControl>
@@ -422,7 +419,7 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
               name="screenshot_url"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Grafik Ekran Görüntüsü</FormLabel>
+                  <FormLabel>{t("chartScreenshot")}</FormLabel>
                   <FormControl>
                     <ImageUpload
                       value={field.value || null}
@@ -439,12 +436,12 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
               name="tags"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Etiketler (Psikoloji / Strateji)</FormLabel>
+                  <FormLabel>{t("tags")}</FormLabel>
                   <FormControl>
                     <TagInput
                       value={field.value || []}
                       onChange={field.onChange}
-                      placeholder="Örn: Scalp, FOMO, Hata..."
+                      placeholder={t("tagsPlaceholder")}
                     />
                   </FormControl>
                   <FormMessage />
@@ -456,9 +453,9 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notlar</FormLabel>
+                  <FormLabel>{t("notes")}</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="İşlem stratejisi..." {...field} />
+                    <Textarea placeholder={t("notesPlaceholder")} {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -466,7 +463,7 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
             />
 
             <Button type="submit" className="w-full">
-              {tradeToEdit ? "Güncelle" : "Kaydet"}
+              {tradeToEdit ? tCommon("update") : tCommon("save")}
             </Button>
           </form>
         </Form>

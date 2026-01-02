@@ -23,12 +23,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useTranslations } from "next-intl";
 
 interface CsvImporterProps {
   onImportComplete: () => void;
 }
 
 export function CsvImporter({ onImportComplete }: CsvImporterProps) {
+  const t = useTranslations("CsvImporter");
   const [open, setOpen] = useState(false);
   const [accounts, setAccounts] = useState<Database["public"]["Tables"]["accounts"]["Row"][]>([]);
   const [selectedAccount, setSelectedAccount] = useState<string>("");
@@ -62,7 +64,7 @@ export function CsvImporter({ onImportComplete }: CsvImporterProps) {
           setPreviewCount(results.data.length);
         },
         error: (err) => {
-          setError("CSV okunamadı: " + err.message);
+          setError(t("readError") + err.message);
         }
       });
     }
@@ -114,10 +116,10 @@ export function CsvImporter({ onImportComplete }: CsvImporterProps) {
           setFile(null);
           setPreviewCount(0);
           onImportComplete(); // Listeyi yenile
-          alert(`${formattedTrades.length} işlem başarıyla yüklendi!`);
+          alert(t("successMessage", { count: formattedTrades.length }));
 
         } catch (err: any) {
-          setError("Yükleme hatası: " + err.message);
+          setError(t("uploadError") + err.message);
           console.error(err);
         } finally {
           setUploading(false);
@@ -130,24 +132,24 @@ export function CsvImporter({ onImportComplete }: CsvImporterProps) {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline">
-          <FileSpreadsheet className="mr-2 h-4 w-4" /> CSV Yükle
+          <FileSpreadsheet className="mr-2 h-4 w-4" /> {t("button")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Toplu İşlem Yükle</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription>
-            Binance veya Excel geçmişinizi yükleyin.
+            {t("description")}
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-4 py-4">
           {/* HESAP SEÇİMİ */}
           <div className="space-y-2">
-            <label className="text-sm font-medium">Hangi Hesaba Eklensin?</label>
+            <label className="text-sm font-medium">{t("selectAccountLabel")}</label>
             <Select onValueChange={setSelectedAccount} value={selectedAccount}>
               <SelectTrigger>
-                <SelectValue placeholder="Hesap Seçin" />
+                <SelectValue placeholder={t("selectAccountPlaceholder")} />
               </SelectTrigger>
               <SelectContent>
                 {accounts.map((acc) => (
@@ -161,13 +163,13 @@ export function CsvImporter({ onImportComplete }: CsvImporterProps) {
 
           {/* DOSYA YÜKLEME */}
           <div className="space-y-2">
-             <label className="text-sm font-medium">CSV Dosyası</label>
+             <label className="text-sm font-medium">{t("csvFileLabel")}</label>
              <div className="flex items-center justify-center w-full">
                 <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">
                         <Upload className="w-8 h-8 mb-3 text-gray-400" />
                         <p className="text-sm text-gray-500">
-                            {file ? file.name : "Dosyayı buraya sürükleyin veya tıklayın"}
+                            {file ? file.name : t("dragDrop")}
                         </p>
                     </div>
                     <input type="file" className="hidden" accept=".csv" onChange={handleFileChange} />
@@ -179,9 +181,9 @@ export function CsvImporter({ onImportComplete }: CsvImporterProps) {
           {file && !error && (
              <Alert className="bg-blue-50 border-blue-200">
                <CheckCircle className="h-4 w-4 text-blue-600" />
-               <AlertTitle>Dosya Hazır</AlertTitle>
+               <AlertTitle>{t("fileReady")}</AlertTitle>
                <AlertDescription className="text-blue-700">
-                 {previewCount} adet işlem bulundu. Yüklemek için butona basın.
+                 {t("tradesFound", { count: previewCount })}
                </AlertDescription>
              </Alert>
           )}
@@ -189,19 +191,19 @@ export function CsvImporter({ onImportComplete }: CsvImporterProps) {
           {error && (
              <Alert variant="destructive">
                <AlertCircle className="h-4 w-4" />
-               <AlertTitle>Hata</AlertTitle>
+               <AlertTitle>{t("errorTitle")}</AlertTitle>
                <AlertDescription>{error}</AlertDescription>
              </Alert>
           )}
           
           {/* ÖRNEK FORMAT BİLGİSİ */}
           <div className="text-xs text-gray-400 bg-gray-900 p-2 rounded font-mono">
-            Gerekli Sütunlar (Header):<br/>
+            {t("requiredColumns")}<br/>
             Date, Pair, Direction, Price, Quantity, Status, PnL
           </div>
 
           <Button onClick={handleImport} disabled={uploading || !file || !selectedAccount}>
-            {uploading ? "Yükleniyor..." : "İçeri Aktar"}
+            {uploading ? t("importing") : t("import")}
           </Button>
         </div>
       </DialogContent>

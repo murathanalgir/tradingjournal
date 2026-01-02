@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/routing";
 import { supabase } from "@/lib/supabase";
 import { LogOut, User } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Avatar,
@@ -22,6 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 
 export function UserNav() {
+  const t = useTranslations("UserNav");
   const router = useRouter();
   const [email, setEmail] = useState<string | null>(null);
 
@@ -58,7 +60,7 @@ export function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">Hesabım</p>
+            <p className="text-sm font-medium leading-none">{t("myAccount")}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {email}
             </p>
@@ -68,13 +70,13 @@ export function UserNav() {
         <DropdownMenuGroup>
           <DropdownMenuItem disabled>
             <User className="mr-2 h-4 w-4" />
-            <span>Profil (Yakında)</span>
+            <span>{t("profile")}</span>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleSignOut} className="text-red-600 cursor-pointer focus:text-red-600">
           <LogOut className="mr-2 h-4 w-4" />
-          <span>Çıkış Yap</span>
+          <span>{t("signOut")}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

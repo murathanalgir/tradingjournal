@@ -11,10 +11,13 @@ import { CalendarView } from "@/components/calendar-view";
 import { CsvImporter } from "@/components/csv-importer";
 import { PositionSizeCalculator } from "@/components/position-size-calculator";
 import { UserNav } from "@/components/user-nav";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { BarChart3 } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
+import { useTranslations } from "next-intl";
 
 export default function DashboardPage() {
+  const t = useTranslations("Dashboard");
   const [refreshKey, setRefreshKey] = useState(0);
 
   const handleTradeAdded = () => {
@@ -37,24 +40,27 @@ export default function DashboardPage() {
             href="/dashboard"
             className="text-sm font-medium transition-colors hover:text-primary"
           >
-            Dashboard
+            {t("title")}
           </Link>
           <Link
             href="/analytics"
             className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
           >
-            Analizler
+            {t("analytics")}
           </Link>
           <Link
             href="/strategies"
             className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
           >
-            Stratejiler
+            {t("strategies")}
           </Link>
         </nav>
 
         {/* Sağ Taraftaki Kullanıcı Menüsü */}
-        <UserNav />
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          <UserNav />
+        </div>
       </header>
 
       {/* --- ANA İÇERİK --- */}
@@ -62,9 +68,9 @@ export default function DashboardPage() {
         {/* Butonlar Alanı */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">Dashboard</h1>
+            <h1 className="text-3xl font-bold tracking-tight">{t("title")}</h1>
             <p className="text-muted-foreground">
-              Finansal durumunuzun genel özeti.
+              {t("subtitle")}
             </p>
           </div>
 
@@ -81,14 +87,14 @@ export default function DashboardPage() {
 
         <div className="grid gap-4">
           <h3 className="text-lg font-semibold leading-none tracking-tight">
-            Performans Takvimi
+            {t("performanceCalendar")}
           </h3>
           <CalendarView refreshTrigger={refreshKey} />
         </div>
 
         <div className="rounded-lg border bg-card text-card-foreground shadow-sm p-6">
           <h3 className="text-lg font-semibold leading-none tracking-tight mb-6">
-            İşlem Geçmişi
+            {t("tradeHistory")}
           </h3>
           <TradeList refreshTrigger={refreshKey} />
         </div>

@@ -3,8 +3,8 @@
 import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/lib/supabase";
 import { format } from "date-fns";
-import { tr } from "date-fns/locale";
-import { ArrowDown, ArrowUp, Filter, X } from "lucide-react"; // Filter ve X ikonları eklendi
+import { tr, enUS } from "date-fns/locale";
+import { ArrowDown, ArrowUp, Filter, X } from "lucide-react";
 import { Image as ImageIcon } from "lucide-react";
 import { LivePnl } from "@/components/live-pnl";
 import {
@@ -24,7 +24,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Input } from "@/components/ui/input"; // Arama kutusu için
+import { Input } from "@/components/ui/input";
 
 import { CloseTradeDialog } from "@/components/close-trade-dialog";
 import { TradeDialog } from "@/components/trade-dialog";
@@ -46,8 +46,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { useTranslations, useLocale } from "next-intl";
 
-// Tip Tanımları
 type TradeWithAccount = {
   id: string;
   account_id: string;
@@ -68,10 +68,14 @@ type TradeWithAccount = {
 };
 
 export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
+  const t = useTranslations("TradeList");
+  const tCommon = useTranslations("Common");
+  const locale = useLocale();
+  const dateLocale = locale === "tr" ? tr : enUS;
+
   const [trades, setTrades] = useState<TradeWithAccount[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // FİLTRE STATE'LERİ
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [directionFilter, setDirectionFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -94,7 +98,7 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
       )
       .order("created_at", { ascending: false });
 
-    if (error) console.error("Hata:", error);
+    if (error) console.error("Error:", error);
     else setTrades(data as unknown as TradeWithAccount[]);
     setLoading(false);
   };
@@ -103,17 +107,12 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
     fetchTrades();
   };
 
-  // FİLTRELEME MANTIĞI (useMemo performans içindir)
   const filteredTrades = useMemo(() => {
     return trades.filter((trade) => {
-      // 1. Durum Filtresi (Açık/Kapalı)
       if (statusFilter !== "ALL" && trade.status !== statusFilter) return false;
-
-      // 2. Yön Filtresi (Long/Short)
       if (directionFilter !== "ALL" && trade.direction !== directionFilter)
         return false;
 
-      // 3. Arama Filtresi (Parite veya Hesap Adı)
       if (searchQuery) {
         const query = searchQuery.toLowerCase();
         const pairMatch = trade.pair.toLowerCase().includes(query);
@@ -125,56 +124,55 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
     });
   }, [trades, statusFilter, directionFilter, searchQuery]);
 
-  // Filtreleri temizleme fonksiyonu
   const clearFilters = () => {
     setStatusFilter("ALL");
     setDirectionFilter("ALL");
     setSearchQuery("");
   };
 
-  if (loading) return <div>Yükleniyor...</div>;
+  if (loading) return <div>{tCommon("loading")}</div>;
 
   return (
     <div className="space-y-4">
-      {/* --- FİLTRE ÇUBUĞU --- */}
+      {/* --- FILTER BAR --- */}
       <div className="flex flex-col md:flex-row gap-3 items-end md:items-center justify-between bg-gray-50/50 p-3 rounded-lg border">
         <div className="flex gap-3 flex-1 w-full md:w-auto">
-          {/* ARAMA KUTUSU */}
+          {/* SEARCH */}
           <div className="w-full md:w-[200px]">
             <Input
-              placeholder="Parite veya Hesap Ara..."
+              placeholder={t("searchPlaceholder")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="h-9 bg-white"
             />
           </div>
 
-          {/* DURUM FİLTRESİ */}
+          {/* STATUS FILTER */}
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[140px] h-9 bg-white">
-              <SelectValue placeholder="Durum" />
+              <SelectValue placeholder={t("status")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">Tüm Durumlar</SelectItem>
-              <SelectItem value="OPEN">Açık İşlemler</SelectItem>
-              <SelectItem value="CLOSED">Kapalı İşlemler</SelectItem>
+              <SelectItem value="ALL">{t("allStatuses")}</SelectItem>
+              <SelectItem value="OPEN">{t("openTrades")}</SelectItem>
+              <SelectItem value="CLOSED">{t("closedTrades")}</SelectItem>
             </SelectContent>
           </Select>
 
-          {/* YÖN FİLTRESİ */}
+          {/* DIRECTION FILTER */}
           <Select value={directionFilter} onValueChange={setDirectionFilter}>
             <SelectTrigger className="w-[130px] h-9 bg-white">
-              <SelectValue placeholder="Yön" />
+              <SelectValue placeholder={t("direction")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">Tüm Yönler</SelectItem>
+              <SelectItem value="ALL">{t("allDirections")}</SelectItem>
               <SelectItem value="LONG">Long</SelectItem>
               <SelectItem value="SHORT">Short</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
-        {/* FİLTRE TEMİZLE BUTONU (Sadece filtre aktifse görünsün) */}
+        {/* CLEAR FILTERS */}
         {(statusFilter !== "ALL" ||
           directionFilter !== "ALL" ||
           searchQuery) && (
@@ -184,23 +182,23 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
             onClick={clearFilters}
             className="text-red-500 hover:text-red-700 h-9"
           >
-            <X className="w-4 h-4 mr-2" /> Temizle
+            <X className="w-4 h-4 mr-2" /> {tCommon("clear")}
           </Button>
         )}
       </div>
 
-      {/* --- TABLO --- */}
+      {/* --- TABLE --- */}
       <div className="rounded-md border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Tarih</TableHead>
-              <TableHead>Parite</TableHead>
-              <TableHead>Yön</TableHead>
-              <TableHead>Hesap</TableHead>
-              <TableHead className="text-right">Giriş</TableHead>
-              <TableHead className="text-right">PnL</TableHead>
-              <TableHead className="text-center">Durum</TableHead>
+              <TableHead>{t("date")}</TableHead>
+              <TableHead>{t("pair")}</TableHead>
+              <TableHead>{t("direction")}</TableHead>
+              <TableHead>{t("account")}</TableHead>
+              <TableHead className="text-right">{t("entry")}</TableHead>
+              <TableHead className="text-right">{t("pnl")}</TableHead>
+              <TableHead className="text-center">{t("status")}</TableHead>
               <TableHead className="w-[50px]"></TableHead>
             </TableRow>
           </TableHeader>
@@ -211,7 +209,7 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
                   colSpan={8}
                   className="h-24 text-center text-muted-foreground"
                 >
-                  Filtrelere uygun işlem bulunamadı.
+                  {t("noTradesFound")}
                 </TableCell>
               </TableRow>
             ) : (
@@ -222,7 +220,7 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
                 >
                   <TableCell className="text-xs text-gray-500 font-medium">
                     {format(new Date(trade.created_at), "dd MMM HH:mm", {
-                      locale: tr,
+                      locale: dateLocale,
                     })}
                   </TableCell>
 
@@ -256,7 +254,6 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
 
                   <TableCell className="text-right font-bold font-mono text-sm">
                     {trade.status === "CLOSED" ? (
-                      // KAPALI İŞLEM: Sabit PnL Göster
                       trade.pnl !== null ? (
                         <span
                           className={
@@ -270,7 +267,6 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
                         <span className="text-gray-400">-</span>
                       )
                     ) : (
-                      // AÇIK İŞLEM: Canlı PnL Bileşenini Göster
                       <LivePnl
                         pair={trade.pair}
                         entryPrice={trade.entry_price}
@@ -282,7 +278,6 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
                   <TableCell>
                     <div className="flex flex-col gap-1">
                       <span className="font-bold">{trade.pair}</span>
-                      {/* Varsa etiketleri göster */}
                       {trade.tags && trade.tags.length > 0 && (
                         <div className="flex flex-wrap gap-1">
                           {trade.tags.map((tag) => (
@@ -304,7 +299,7 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-blue-500 hover:text-blue-700"
-                        title="Grafiği Gör"
+                        title={t("viewChart")}
                       >
                         <ImageIcon className="w-4 h-4" />
                       </a>
@@ -314,10 +309,10 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
                   <TableCell className="text-center">
                     {trade.status === "OPEN" ? (
                       <Badge className="bg-blue-500 hover:bg-blue-600">
-                        Açık
+                        {t("open")}
                       </Badge>
                     ) : (
-                      <Badge variant="secondary">Kapalı</Badge>
+                      <Badge variant="secondary">{t("closed")}</Badge>
                     )}
                   </TableCell>
 
@@ -356,7 +351,7 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
                           </div>
                           <AlertDialogTrigger asChild>
                             <DropdownMenuItem className="text-red-600 cursor-pointer">
-                              <Trash className="mr-2 h-4 w-4" /> Sil
+                              <Trash className="mr-2 h-4 w-4" /> {tCommon("delete")}
                             </DropdownMenuItem>
                           </AlertDialogTrigger>
                         </DropdownMenuContent>
@@ -364,13 +359,13 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
 
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Emin misiniz?</AlertDialogTitle>
+                          <AlertDialogTitle>{tCommon("areYouSure")}</AlertDialogTitle>
                           <AlertDialogDescription>
-                            Bu işlem geri alınamaz.
+                            {tCommon("irreversibleAction")}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Vazgeç</AlertDialogCancel>
+                          <AlertDialogCancel>{tCommon("cancel")}</AlertDialogCancel>
                           <AlertDialogAction
                             className="bg-red-600"
                             onClick={async () => {
@@ -381,7 +376,7 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
                               handleTradeClosed();
                             }}
                           >
-                            Sil
+                            {tCommon("delete")}
                           </AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>

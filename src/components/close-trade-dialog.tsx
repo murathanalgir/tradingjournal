@@ -6,6 +6,7 @@ import { Database } from "@/types/database.types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useTranslations } from "next-intl";
 import {
   Dialog,
   DialogContent,
@@ -31,6 +32,8 @@ export function CloseTradeDialog({
   trade: Trade; 
   onClosed: () => void; 
 }) {
+  const t = useTranslations("CloseTrade");
+  const tCommon = useTranslations("Common");
   const [open, setOpen] = useState(false);
   const [exitPrice, setExitPrice] = useState<string>("");
   const [pnl, setPnl] = useState<number | null>(null);
@@ -72,7 +75,7 @@ export function CloseTradeDialog({
       .eq("id", trade.id); // Sadece bu ID'li satırı güncelle
 
     if (error) {
-      alert("Hata: " + error.message);
+      alert(tCommon("error") + ": " + error.message);
     } else {
       setOpen(false);
       onClosed(); // Listeyi yenile
@@ -83,33 +86,33 @@ export function CloseTradeDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="destructive" size="sm" className="h-7 text-xs">
-          Kapat
+          {t("button")}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>{trade.pair} İşlemini Kapat</DialogTitle>
+          <DialogTitle>{t("title", { pair: trade.pair })}</DialogTitle>
         </DialogHeader>
         
         <div className="grid gap-4 py-4">
           <div className="grid grid-cols-2 gap-4 text-sm">
             <div>
-              <span className="text-gray-500">Giriş Fiyatı:</span>
+              <span className="text-gray-500">{t("entryPrice")}</span>
               <div className="font-mono">{trade.entry_price}</div>
             </div>
             <div>
-              <span className="text-gray-500">Miktar:</span>
+              <span className="text-gray-500">{t("quantity")}</span>
               <div className="font-mono">{trade.quantity}</div>
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="exit-price">Çıkış Fiyatı</Label>
+            <Label htmlFor="exit-price">{t("exitPrice")}</Label>
             <Input
               id="exit-price"
               type="number"
               step="0.0000001"
-              placeholder="Pozisyonu kaçtan kapattın?"
+              placeholder={t("exitPricePlaceholder")}
               value={exitPrice}
               onChange={(e) => setExitPrice(e.target.value)}
               className="text-lg font-bold"
@@ -128,7 +131,7 @@ export function CloseTradeDialog({
 
         <DialogFooter>
           <Button onClick={handleCloseTrade} disabled={!exitPrice}>
-            İşlemi Onayla
+            {t("confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

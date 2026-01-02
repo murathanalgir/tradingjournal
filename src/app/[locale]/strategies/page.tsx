@@ -18,13 +18,19 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { UserNav } from "@/components/user-nav";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { BarChart3 } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
+import { useTranslations } from "next-intl";
 
 type Strategy = Database["public"]["Tables"]["strategies"]["Row"];
 type StrategyRule = Database["public"]["Tables"]["strategy_rules"]["Row"];
 
 export default function StrategiesPage() {
+  const t = useTranslations("Strategies");
+  const tCommon = useTranslations("Common");
+  const tDashboard = useTranslations("Dashboard");
+  
   const [strategies, setStrategies] = useState<Strategy[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -112,7 +118,7 @@ export default function StrategiesPage() {
   };
 
   const handleDeleteStrategy = async (id: string) => {
-    if (!confirm("Bu stratejiyi silmek istediğinize emin misiniz?")) return;
+    if (!confirm(tCommon("confirmDelete"))) return;
 
     const { error } = await supabase.from("strategies").delete().eq("id", id);
     if (error) alert("Silme hatası: " + error.message);
@@ -163,38 +169,41 @@ export default function StrategiesPage() {
         {/* Navigasyon Linkleri */}
         <nav className="hidden md:flex items-center gap-6 mx-6">
             <Link href="/dashboard" className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
-              Dashboard
+              {tDashboard("title")}
             </Link>
             <Link href="/analytics" className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
-              Analizler
+              {tDashboard("analytics")}
             </Link>
             <Link href="/strategies" className="text-sm font-medium transition-colors hover:text-primary">
-              Stratejiler
+              {tDashboard("strategies")}
             </Link>
         </nav>
 
-        <UserNav />
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          <UserNav />
+        </div>
       </header>
 
       <div className="p-6 space-y-6">
         <div className="flex justify-between items-center">
-          <h1 className="text-3xl font-bold">Strateji Playbook</h1>
+          <h1 className="text-3xl font-bold">{t("title")}</h1>
           <Dialog open={isDialogOpen} onOpenChange={(open) => {
             setIsDialogOpen(open);
             if (!open) resetForm();
           }}>
             <DialogTrigger asChild>
               <Button>
-                <Plus className="mr-2 h-4 w-4" /> Yeni Strateji
+                <Plus className="mr-2 h-4 w-4" /> {t("newStrategy")}
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-[500px]">
               <DialogHeader>
-                <DialogTitle>{editingStrategy ? "Stratejiyi Düzenle" : "Yeni Strateji Oluştur"}</DialogTitle>
+                <DialogTitle>{editingStrategy ? t("editStrategy") : t("createStrategy")}</DialogTitle>
               </DialogHeader>
               <div className="grid gap-4 py-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name">Strateji Adı</Label>
+                  <Label htmlFor="name">{t("strategyName")}</Label>
                   <Input
                     id="name"
                     value={name}
@@ -203,7 +212,7 @@ export default function StrategiesPage() {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="description">Açıklama</Label>
+                  <Label htmlFor="description">{t("description")}</Label>
                   <Textarea
                     id="description"
                     value={description}
@@ -214,7 +223,7 @@ export default function StrategiesPage() {
 
                 {!editingStrategy && (
                   <div className="space-y-2">
-                    <Label>Kurallar (Checklist)</Label>
+                    <Label>{t("rules")}</Label>
                     <div className="space-y-2 max-h-[200px] overflow-y-auto pr-2">
                       {rules.map((rule, index) => (
                         <div key={index} className="flex gap-2">
@@ -242,20 +251,20 @@ export default function StrategiesPage() {
                       className="w-full mt-2"
                       onClick={handleAddRuleInput}
                     >
-                      <Plus className="mr-2 h-4 w-4" /> Kural Ekle
+                      <Plus className="mr-2 h-4 w-4" /> {t("addRule")}
                     </Button>
                   </div>
                 )}
               </div>
               <DialogFooter>
-                <Button onClick={handleSaveStrategy}>Kaydet</Button>
+                <Button onClick={handleSaveStrategy}>{tCommon("save")}</Button>
               </DialogFooter>
             </DialogContent>
           </Dialog>
         </div>
 
         {loading ? (
-          <div>Yükleniyor...</div>
+          <div>{tCommon("loading")}</div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {strategies.map((strategy) => (
@@ -275,7 +284,7 @@ export default function StrategiesPage() {
                   <p className="text-sm text-gray-500 mb-4 line-clamp-3">
                     {strategy.description || "Açıklama yok."}
                   </p>
-                  <StrategyRulesList strategyId={strategy.id} />
+                  <StrategyRulesList strategyId={strategy.id} noRulesText={t("noRules")} />
                 </CardContent>
               </Card>
             ))}
@@ -286,7 +295,7 @@ export default function StrategiesPage() {
   );
 }
 
-function StrategyRulesList({ strategyId }: { strategyId: string }) {
+function StrategyRulesList({ strategyId, noRulesText }: { strategyId: string, noRulesText: string }) {
   const [rules, setRules] = useState<StrategyRule[]>([]);
 
   useEffect(() => {
@@ -302,7 +311,7 @@ function StrategyRulesList({ strategyId }: { strategyId: string }) {
     fetchRules();
   }, [strategyId]);
 
-  if (rules.length === 0) return <div className="text-xs text-gray-400 italic">Kural tanımlanmamış.</div>;
+  if (rules.length === 0) return <div className="text-xs text-gray-400 italic">{noRulesText}</div>;
 
   return (
     <div className="space-y-1">

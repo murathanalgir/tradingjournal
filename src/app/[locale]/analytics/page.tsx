@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { UserNav } from "@/components/user-nav";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { BarChart3, TrendingUp, TrendingDown, Activity } from "lucide-react";
-import Link from "next/link";
+import { Link } from "@/i18n/routing";
+import { useTranslations } from "next-intl";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   BarChart,
@@ -25,6 +27,7 @@ type AnalyticsData = {
 };
 
 export default function AnalyticsPage() {
+  const t = useTranslations("Dashboard"); // Reusing Dashboard translations for common terms
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -92,7 +95,7 @@ export default function AnalyticsPage() {
     setLoading(false);
   };
 
-  if (loading) return <div className="p-8 text-center">Veriler analiz ediliyor...</div>;
+  if (loading) return <div className="p-8 text-center">Loading...</div>;
 
   return (
     <div className="min-h-screen bg-gray-50/50 dark:bg-gray-900/50">
@@ -107,22 +110,34 @@ export default function AnalyticsPage() {
         
         {/* Navigasyon Linkleri */}
         <nav className="hidden md:flex items-center gap-6 mx-6">
-            <Link href="/dashboard" className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
-              Dashboard
-            </Link>
-            <Link href="/analytics" className="text-sm font-medium transition-colors hover:text-primary">
-              Analizler
-            </Link>
-            <Link href="/strategies" className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
-              Stratejiler
-            </Link>
+          <Link
+            href="/dashboard"
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+          >
+            {t("title")}
+          </Link>
+          <Link
+            href="/analytics"
+            className="text-sm font-medium transition-colors hover:text-primary"
+          >
+            {t("analytics")}
+          </Link>
+          <Link
+            href="/strategies"
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+          >
+            {t("strategies")}
+          </Link>
         </nav>
 
-        <UserNav />
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher />
+          <UserNav />
+        </div>
       </header>
 
       <div className="container mx-auto p-8 space-y-8">
-        <h1 className="text-3xl font-bold">Performans Analizi</h1>
+        <h1 className="text-3xl font-bold">{t("analytics")}</h1>
 
         <div className="grid gap-4 md:grid-cols-2">
           
@@ -131,7 +146,7 @@ export default function AnalyticsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Activity className="w-5 h-5 text-blue-500"/> 
-                Etiket Performansı (Hangi Strateji/Duygu Kazandırdı?)
+                Tag Performance
               </CardTitle>
             </CardHeader>
             <CardContent className="h-[300px]">
@@ -141,9 +156,8 @@ export default function AnalyticsPage() {
                     <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                     <XAxis dataKey="tag" />
                     <YAxis tickFormatter={(val) => `$${val}`} />
-                    {/* DÜZELTME BURADA: value: number yerine value: any */}
                     <Tooltip 
-                      formatter={(value: any) => [`$${Number(value).toFixed(2)}`, "Kâr/Zarar"]}
+                      formatter={(value: any) => [`$${Number(value).toFixed(2)}`, "PnL"]}
                       cursor={{fill: 'transparent'}}
                     />
                     <Legend />
@@ -156,7 +170,7 @@ export default function AnalyticsPage() {
                 </ResponsiveContainer>
               ) : (
                 <div className="h-full flex items-center justify-center text-gray-400">
-                  Veri yok. İşlemlerinize etiket ekleyin (#FOMO, #Scalp vb.)
+                  No data.
                 </div>
               )}
             </CardContent>
@@ -167,7 +181,7 @@ export default function AnalyticsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-green-500"/>
-                En İyi 5 Parite
+                Top 5 Pairs
               </CardTitle>
             </CardHeader>
             <CardContent className="h-[300px]">
@@ -176,7 +190,6 @@ export default function AnalyticsPage() {
                    <CartesianGrid strokeDasharray="3 3" horizontal={false} opacity={0.2}/>
                    <XAxis type="number" hide />
                    <YAxis dataKey="pair" type="category" width={80} className="font-bold" />
-                   {/* DÜZELTME BURADA: value: number yerine value: any */}
                    <Tooltip formatter={(val: any) => `$${Number(val).toFixed(2)}`} />
                    <Bar dataKey="pnl" fill="#3b82f6" radius={[0, 4, 4, 0]} barSize={20}>
                       {data?.pairStats.map((entry, index) => (
@@ -193,7 +206,7 @@ export default function AnalyticsPage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <TrendingDown className="w-5 h-5 text-purple-500"/>
-                Yön Analizi (Long vs Short)
+                Direction Analysis
               </CardTitle>
             </CardHeader>
             <CardContent className="h-[300px] flex items-center justify-center gap-8">

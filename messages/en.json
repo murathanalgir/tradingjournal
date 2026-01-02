@@ -72,7 +72,9 @@
     "noTradesFound": "No trades found matching filters.",
     "open": "Open",
     "closed": "Closed",
-    "viewChart": "View Chart"
+    "viewChart": "View Chart",
+    "shareTrade": "Share Trade",
+    "linkCopied": "Link copied to clipboard!"
   },
   "Calculator": {
     "title": "Position Size Calculator",
@@ -186,5 +188,17 @@
     "secureSystem": "Secure login system",
     "loginError": "An error occurred while logging in.",
     "registerError": "An error occurred while registering."
+  },
+  "Share": {
+    "tradeDetails": "Trade Details",
+    "sharedBy": "Shared via TradeJournal",
+    "entry": "Entry Price",
+    "exit": "Exit Price",
+    "pnl": "PnL",
+    "returnToHome": "Create your own Trading Journal",
+    "publicView": "Public View",
+    "notFound": "Trade not found",
+    "direction": "Direction",
+    "pair": "Pair"
   }
 }

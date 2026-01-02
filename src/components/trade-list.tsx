@@ -107,6 +107,14 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
     fetchTrades();
   };
 
+  const handleShareTrade = (tradeId: string) => {
+
+    const url = `${window.location.origin}/${locale}/share/${tradeId}`;
+    navigator.clipboard.writeText(url).then(() => {
+     alert(t("linkCopied"));
+    });
+  };
+
   const filteredTrades = useMemo(() => {
     return trades.filter((trade) => {
       if (statusFilter !== "ALL" && trade.status !== statusFilter) return false;
@@ -137,7 +145,7 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
       {/* --- FILTER BAR --- */}
       <div className="flex flex-col md:flex-row gap-3 items-end md:items-center justify-between bg-gray-50/50 p-3 rounded-lg border">
         <div className="flex gap-3 flex-1 w-full md:w-auto">
-          {/* SEARCH */}
+
           <div className="w-full md:w-[200px]">
             <Input
               placeholder={t("searchPlaceholder")}
@@ -147,7 +155,7 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
             />
           </div>
 
-          {/* STATUS FILTER */}
+
           <Select value={statusFilter} onValueChange={setStatusFilter}>
             <SelectTrigger className="w-[140px] h-9 bg-white">
               <SelectValue placeholder={t("status")} />
@@ -159,7 +167,7 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
             </SelectContent>
           </Select>
 
-          {/* DIRECTION FILTER */}
+
           <Select value={directionFilter} onValueChange={setDirectionFilter}>
             <SelectTrigger className="w-[130px] h-9 bg-white">
               <SelectValue placeholder={t("direction")} />
@@ -172,7 +180,7 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
           </Select>
         </div>
 
-        {/* CLEAR FILTERS */}
+
         {(statusFilter !== "ALL" ||
           directionFilter !== "ALL" ||
           searchQuery) && (
@@ -349,6 +357,12 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
                               onTradeAdded={handleTradeClosed}
                             />
                           </div>
+                          <DropdownMenuItem
+                            onClick={() => handleShareTrade(trade.id)}
+                            className="text-blue-600 cursor-pointer"
+                          >
+                            <ImageIcon className="mr-2 h-4 w-4" /> {t("shareTrade")}
+                          </DropdownMenuItem>
                           <AlertDialogTrigger asChild>
                             <DropdownMenuItem className="text-red-600 cursor-pointer">
                               <Trash className="mr-2 h-4 w-4" /> {tCommon("delete")}

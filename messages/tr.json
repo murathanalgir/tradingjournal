@@ -72,7 +72,9 @@
     "noTradesFound": "Filtrelere uygun işlem bulunamadı.",
     "open": "Açık",
     "closed": "Kapalı",
-    "viewChart": "Grafiği Gör"
+    "viewChart": "Grafiği Gör",
+    "shareTrade": "Paylaş",
+    "linkCopied": "Link panoya kopyalandı!"
   },
   "Calculator": {
     "title": "Pozisyon Büyüklüğü Hesaplayıcı",
@@ -186,5 +188,17 @@
     "secureSystem": "Güvenli giriş sistemi",
     "loginError": "Giriş yapılırken hata oluştu.",
     "registerError": "Kayıt olurken hata oluştu."
+  },
+  "Share": {
+    "tradeDetails": "İşlem Detayları",
+    "sharedBy": "TradeJournal ile paylaşıldı",
+    "entry": "Giriş Fiyatı",
+    "exit": "Çıkış Fiyatı",
+    "pnl": "K/Z",
+    "returnToHome": "Kendi Trading Günlüğünü Oluştur",
+    "publicView": "Herkese Açık Görünüm",
+    "notFound": "İşlem bulunamadı",
+    "direction": "Yön",
+    "pair": "Parite"
   }
 }

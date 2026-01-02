@@ -19,11 +19,13 @@ export default async function Image({ params }: Props) {
   const { id } = await params;
   
 
-  const { data: trade } = await supabase
+  const { data } = await supabase
     .from("trades")
     .select("pair, direction, pnl, entry_price, status")
     .eq("id", id)
     .single();
+    
+  const trade = data as any;
 
   if (!trade) {
     return new ImageResponse(

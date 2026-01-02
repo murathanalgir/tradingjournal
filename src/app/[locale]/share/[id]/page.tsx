@@ -16,11 +16,13 @@ export async function generateMetadata({ params }: Props) {
   const { id, locale } = await params;
   const t = await getTranslations({ locale, namespace: "Share" });
 
-  const { data: trade } = await supabase
+  const { data } = await supabase
     .from("trades")
     .select("pair, direction")
     .eq("id", id)
     .single();
+
+  const trade = data as any;
 
   if (!trade) {
     return {
@@ -41,11 +43,13 @@ export default async function ShareTradePage({ params }: Props) {
 
 
   
-  const { data: trade, error } = await supabase
+  const { data, error } = await supabase
     .from("trades")
     .select("*")
     .eq("id", id)
     .single();
+
+  const trade = data as any;
 
   if (error || !trade) {
     return (

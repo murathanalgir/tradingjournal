@@ -59,6 +59,8 @@ type TradeData = {
   entry_price: number | null;
   quantity: number | null;
   notes: string | null;
+  screenshot_url?: string | null;
+  tags?: string[] | null;
 };
 
 interface TradeDialogProps {
@@ -73,7 +75,7 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
   >([]);
 
   const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema) as any,
     defaultValues: {
       pair: "",
       direction: "LONG",
@@ -134,8 +136,8 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
 
     if (tradeToEdit) {
       // GÜNCELLEME (UPDATE)
-      const res = await supabase
-        .from("trades")
+      // TypeScript hatasını aşmak için 'as any' kullanıyoruz
+      const res = await (supabase.from("trades") as any)
         .update({
           account_id: values.account_id,
           pair: values.pair.toUpperCase(),
@@ -145,12 +147,13 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
           quantity: values.quantity,
           notes: values.notes,
           screenshot_url: values.screenshot_url,
+          tags: values.tags,
         })
         .eq("id", tradeToEdit.id);
       error = res.error;
     } else {
       // YENİ EKLEME (INSERT)
-      const res = await supabase.from("trades").insert({
+      const res = await (supabase.from("trades") as any).insert({
         user_id: user.id,
         account_id: values.account_id,
         pair: values.pair.toUpperCase(),
@@ -160,6 +163,7 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
         quantity: values.quantity,
         notes: values.notes,
         screenshot_url: values.screenshot_url,
+        tags: values.tags,
       });
       error = res.error;
     }
@@ -223,7 +227,6 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
               )}
             />
 
-            {/* Diğer alanlar aynı kalıyor... (Kısalık için tekrar etmiyorum, önceki kodun aynısı) */}
             {/* PARİTE */}
             <FormField
               control={form.control}

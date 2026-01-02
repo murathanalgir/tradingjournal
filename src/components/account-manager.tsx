@@ -52,10 +52,10 @@ export function AccountManager() {
       .order("created_at", { ascending: true });
 
     if (data) {
-      setAccounts(data);
+      setAccounts(data as Account[]);
       // Eğer hiç seçim yapılmadıysa ilk hesabı seç
       if (data.length > 0 && !selectedAccount) {
-        setSelectedAccount(data[0].id);
+        setSelectedAccount((data as Account[])[0].id);
       }
     }
   };

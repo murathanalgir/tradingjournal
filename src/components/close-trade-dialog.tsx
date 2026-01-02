@@ -61,8 +61,8 @@ export function CloseTradeDialog({
   const handleCloseTrade = async () => {
     if (!exitPrice) return;
 
-    const { error } = await supabase
-      .from("trades")
+    // TypeScript hatasını aşmak için 'as any' kullanıyoruz
+    const { error } = await (supabase.from("trades") as any)
       .update({
         status: "CLOSED",
         exit_price: parseFloat(exitPrice),

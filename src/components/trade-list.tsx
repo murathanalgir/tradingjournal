@@ -64,6 +64,7 @@ type TradeWithAccount = {
     currency: string;
   } | null;
   screenshot_url: string | null;
+  tags: string[] | null;
 };
 
 export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
@@ -347,6 +348,8 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
                                 entry_price: trade.entry_price,
                                 quantity: trade.quantity,
                                 notes: trade.notes,
+                                screenshot_url: trade.screenshot_url,
+                                tags: trade.tags,
                               }}
                               onTradeAdded={handleTradeClosed}
                             />

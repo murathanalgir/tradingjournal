@@ -59,7 +59,7 @@ export function CalendarView({ refreshTrigger }: { refreshTrigger: number }) {
     // Veriyi işle: Günlük toplama dönüştür
     const grouped: DailyPnL[] = [];
     
-    data.forEach((trade) => {
+    (data as any[]).forEach((trade) => {
       const dayKey = format(new Date(trade.created_at), "yyyy-MM-dd");
       const existing = grouped.find((d) => d.date === dayKey);
       const pnl = trade.pnl || 0;

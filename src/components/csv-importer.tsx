@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import {
   Select,
@@ -102,8 +103,8 @@ export function CsvImporter({ onImportComplete }: CsvImporterProps) {
           });
 
           // Toplu Ekleme (Bulk Insert)
-          const { error: insertError } = await supabase
-            .from("trades")
+          // TypeScript hatasını aşmak için 'as any' kullanıyoruz
+          const { error: insertError } = await (supabase.from("trades") as any)
             .insert(formattedTrades);
 
           if (insertError) throw insertError;

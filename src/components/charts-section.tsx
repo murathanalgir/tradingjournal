@@ -56,7 +56,8 @@ export function ChartsSection({ refreshTrigger }: { refreshTrigger: number }) {
 
     // 1. Çizgi Grafik İçin Veri Hazırlığı (Kümülatif Toplam)
     let runningTotal = 0;
-    const processedLineData = data.map((trade) => {
+    const trades = data as unknown as TradeData[];
+    const processedLineData = trades.map((trade) => {
       runningTotal += trade.pnl || 0;
       return {
         date: format(new Date(trade.created_at), "dd MMM", { locale: tr }),
@@ -65,8 +66,8 @@ export function ChartsSection({ refreshTrigger }: { refreshTrigger: number }) {
     });
 
     // 2. Pasta Grafik İçin Veri Hazırlığı (Win/Loss)
-    const wins = data.filter((t) => (t.pnl || 0) > 0).length;
-    const losses = data.filter((t) => (t.pnl || 0) <= 0).length;
+    const wins = trades.filter((t) => (t.pnl || 0) > 0).length;
+    const losses = trades.filter((t) => (t.pnl || 0) <= 0).length;
 
     const processedPieData = [
       { name: "Kazanç (Win)", value: wins },
@@ -112,7 +113,7 @@ export function ChartsSection({ refreshTrigger }: { refreshTrigger: number }) {
                 />
                 <Tooltip 
                   contentStyle={{ backgroundColor: "#1f2937", border: "none", color: "#fff" }}
-                  formatter={(value: number) => [`$${value.toFixed(2)}`, "Toplam Kâr"]}
+                  formatter={(value: any) => [`$${Number(value).toFixed(2)}`, "Toplam Kâr"]}
                 />
                 <Line
                   type="monotone"

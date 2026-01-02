@@ -156,5 +156,35 @@
     "noStrategies": "Henüz strateji yok. Başlamak için bir tane oluşturun.",
     "newStrategy": "Yeni Strateji",
     "noRules": "Kural tanımlanmadı."
+  },
+  "Landing": {
+    "heroTitle": "Trading Yolculuğunda Ustalaş",
+    "heroSubtitle": "Trade performansını takip et, analiz et ve geliştir. Disiplinini koru, stratejilerini keskinleştir.",
+    "ctaStart": "Hemen Başla",
+    "ctaLogin": "Giriş Yap",
+    "ctaDashboard": "Panele Git",
+    "feature1Title": "İşlem Günlüğü",
+    "feature1Desc": "Her işlemini giriş, çıkış, PnL ve ekran görüntüleriyle kaydet. Geçmişini asla kaybetme.",
+    "feature2Title": "Performans Analizi",
+    "feature2Desc": "Kasa eğrini, başarı oranını ve risk yönetimi istatistiklerini görselleştirerek neyin çalıştığını gör.",
+    "feature3Title": "Strateji Kitabı",
+    "feature3Desc": "Stratejilerin için net kurallar belirle ve tutarlı sonuçlar için bunlara sadık kal.",
+    "footerRights": "Tüm hakları saklıdır."
+  },
+  "Login": {
+    "title": "TradeJournal",
+    "description": "İşlemlerinizi takip etmeye başlamak için giriş yapın.",
+    "tabLogin": "Giriş Yap",
+    "tabRegister": "Kayıt Ol",
+    "emailLabel": "E-posta",
+    "emailPlaceholder": "ornek@mail.com",
+    "passwordLabel": "Şifre",
+    "loginButton": "Giriş Yap",
+    "loggingIn": "Giriş Yapılıyor...",
+    "registerButton": "Kayıt Ol",
+    "registering": "Hesap Oluşturuluyor...",
+    "secureSystem": "Güvenli giriş sistemi",
+    "loginError": "Giriş yapılırken hata oluştu.",
+    "registerError": "Kayıt olurken hata oluştu."
   }
 }

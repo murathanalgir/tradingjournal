@@ -9,8 +9,10 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function LoginPage() {
+  const t = useTranslations("Login");
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -38,7 +40,7 @@ export default function LoginPage() {
       router.push("/dashboard");
       
     } catch (err: any) {
-      setError(err.message || "Giriş yapılırken hata oluştu.");
+      setError(err.message || t("loginError"));
       setLoading(false); // Hata varsa loading'i durdur
     }
   };
@@ -69,7 +71,7 @@ export default function LoginPage() {
       router.push("/dashboard");
 
     } catch (err: any) {
-      setError(err.message || "Kayıt olurken hata oluştu.");
+      setError(err.message || t("registerError"));
       setLoading(false);
     }
   };
@@ -78,16 +80,16 @@ export default function LoginPage() {
     <div className="flex items-center justify-center min-h-screen bg-gray-100 dark:bg-gray-900 px-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">TradeJournal</CardTitle>
+          <CardTitle className="text-2xl font-bold">{t("title")}</CardTitle>
           <CardDescription>
-            İşlemlerinizi takip etmeye başlamak için giriş yapın.
+            {t("description")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="login" className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-4">
-              <TabsTrigger value="login">Giriş Yap</TabsTrigger>
-              <TabsTrigger value="register">Kayıt Ol</TabsTrigger>
+              <TabsTrigger value="login">{t("tabLogin")}</TabsTrigger>
+              <TabsTrigger value="register">{t("tabRegister")}</TabsTrigger>
             </TabsList>
 
             {/* --- ERROR MESSAGE --- */}
@@ -101,18 +103,18 @@ export default function LoginPage() {
             <TabsContent value="login">
               <form onSubmit={handleLogin} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="email">E-posta</Label>
+                  <Label htmlFor="email">{t("emailLabel")}</Label>
                   <Input 
                     id="email" 
                     type="email" 
-                    placeholder="ornek@mail.com" 
+                    placeholder={t("emailPlaceholder")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required 
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="password">Şifre</Label>
+                  <Label htmlFor="password">{t("passwordLabel")}</Label>
                   <Input 
                     id="password" 
                     type="password" 
@@ -123,7 +125,7 @@ export default function LoginPage() {
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  {loading ? "Giriş Yapılıyor..." : "Giriş Yap"}
+                  {loading ? t("loggingIn") : t("loginButton")}
                 </Button>
               </form>
             </TabsContent>
@@ -132,18 +134,18 @@ export default function LoginPage() {
             <TabsContent value="register">
               <form onSubmit={handleRegister} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="reg-email">E-posta</Label>
+                  <Label htmlFor="reg-email">{t("emailLabel")}</Label>
                   <Input 
                     id="reg-email" 
                     type="email" 
-                    placeholder="ornek@mail.com" 
+                    placeholder={t("emailPlaceholder")}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required 
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="reg-password">Şifre</Label>
+                  <Label htmlFor="reg-password">{t("passwordLabel")}</Label>
                   <Input 
                     id="reg-password" 
                     type="password" 
@@ -154,14 +156,14 @@ export default function LoginPage() {
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  {loading ? "Hesap Oluşturuluyor..." : "Kayıt Ol"}
+                  {loading ? t("registering") : t("registerButton")}
                 </Button>
               </form>
             </TabsContent>
           </Tabs>
         </CardContent>
         <CardFooter className="flex justify-center text-xs text-gray-500">
-          Güvenli giriş sistemi
+          {t("secureSystem")}
         </CardFooter>
       </Card>
     </div>

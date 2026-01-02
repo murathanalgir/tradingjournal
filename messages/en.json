@@ -156,5 +156,35 @@
     "noStrategies": "No strategies found. Create one to get started.",
     "newStrategy": "New Strategy",
     "noRules": "No rules defined."
+  },
+  "Landing": {
+    "heroTitle": "Master Your Trading Journey",
+    "heroSubtitle": "The ultimate tool to track, analyze, and improve your trading performance. Keep your discipline, refine your strategies.",
+    "ctaStart": "Get Started",
+    "ctaLogin": "Login",
+    "ctaDashboard": "Go to Dashboard",
+    "feature1Title": "Trade Journaling",
+    "feature1Desc": "Log every trade with details like entry, exit, PnL, and screenshots. Never lose track of your history.",
+    "feature2Title": "Performance Analytics",
+    "feature2Desc": "Visualize your equity curve, win rate, and risk management stats to identify what works.",
+    "feature3Title": "Strategy Playbook",
+    "feature3Desc": "Define clear rules for your strategies and ensure you stick to them for consistent results.",
+    "footerRights": "All rights reserved."
+  },
+  "Login": {
+    "title": "TradeJournal",
+    "description": "Sign in to start tracking your trades.",
+    "tabLogin": "Login",
+    "tabRegister": "Register",
+    "emailLabel": "Email",
+    "emailPlaceholder": "example@mail.com",
+    "passwordLabel": "Password",
+    "loginButton": "Login",
+    "loggingIn": "Logging in...",
+    "registerButton": "Register",
+    "registering": "Creating Account...",
+    "secureSystem": "Secure login system",
+    "loginError": "An error occurred while logging in.",
+    "registerError": "An error occurred while registering."
   }
 }

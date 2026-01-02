@@ -113,6 +113,9 @@ export default function AnalyticsPage() {
             <Link href="/analytics" className="text-sm font-medium transition-colors hover:text-primary">
               Analizler
             </Link>
+            <Link href="/strategies" className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary">
+              Stratejiler
+            </Link>
         </nav>
 
         <UserNav />

@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { supabase } from "@/lib/supabase";
 import { Database } from "@/types/database.types";
-import { Plus, Pencil } from "lucide-react";
+import { Plus, Pencil, CheckSquare } from "lucide-react";
 import { ImageUpload } from "@/components/ui/image-upload";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -35,10 +35,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Card, CardContent } from "@/components/ui/card";
 
 // Form Şeması
 const formSchema = z.object({
   account_id: z.string().min(1, "Lütfen bir hesap seçin"),
+  strategy_id: z.string().optional(), // Yeni alan
   pair: z.string().min(2, "Parite adı çok kısa"),
   direction: z.enum(["LONG", "SHORT"]),
   status: z.enum(["OPEN", "CLOSED"]),
@@ -53,6 +55,7 @@ const formSchema = z.object({
 type TradeData = {
   id: string;
   account_id: string;
+  strategy_id?: string | null; // Yeni alan
   pair: string;
   direction: "LONG" | "SHORT";
   status: "OPEN" | "CLOSED";
@@ -68,11 +71,16 @@ interface TradeDialogProps {
   tradeToEdit?: TradeData; // Eğer bu gelirse "Düzenleme Modu"ndayız demektir
 }
 
+type Strategy = Database["public"]["Tables"]["strategies"]["Row"];
+type StrategyRule = Database["public"]["Tables"]["strategy_rules"]["Row"];
+
 export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
   const [open, setOpen] = useState(false);
   const [accounts, setAccounts] = useState<
     Database["public"]["Tables"]["accounts"]["Row"][]
   >([]);
+  const [strategies, setStrategies] = useState<Strategy[]>([]);
+  const [selectedStrategyRules, setSelectedStrategyRules] = useState<StrategyRule[]>([]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema) as any,
@@ -85,22 +93,47 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
       notes: "",
       screenshot_url: "",
       tags: [],
+      strategy_id: "none", // Default value
     },
   });
 
-  // Modal açılınca hesapları çek ve eğer düzenleme modundaysak verileri doldur
+  // Seçilen stratejiyi izle ve kuralları çek
+  const selectedStrategyId = form.watch("strategy_id");
+
+  useEffect(() => {
+    if (selectedStrategyId && selectedStrategyId !== "none") {
+      const fetchRules = async () => {
+        const { data } = await supabase
+          .from("strategy_rules")
+          .select("*")
+          .eq("strategy_id", selectedStrategyId)
+          .order("order_index", { ascending: true });
+        
+        if (data) setSelectedStrategyRules(data);
+      };
+      fetchRules();
+    } else {
+      setSelectedStrategyRules([]);
+    }
+  }, [selectedStrategyId]);
+
+  // Modal açılınca hesapları ve stratejileri çek
   useEffect(() => {
     if (open) {
-      const fetchAccounts = async () => {
-        const { data } = await supabase.from("accounts").select("*");
-        if (data) setAccounts(data);
+      const fetchData = async () => {
+        const { data: accData } = await supabase.from("accounts").select("*");
+        if (accData) setAccounts(accData);
+
+        const { data: stratData } = await supabase.from("strategies").select("*").order("name", { ascending: true });
+        if (stratData) setStrategies(stratData);
       };
-      fetchAccounts();
+      fetchData();
 
       if (tradeToEdit) {
         // Formu eski verilerle doldur
         form.reset({
           account_id: tradeToEdit.account_id,
+          strategy_id: tradeToEdit.strategy_id || "none",
           pair: tradeToEdit.pair,
           direction: tradeToEdit.direction,
           status: tradeToEdit.status,
@@ -120,7 +153,8 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
           quantity: 0,
           notes: "",
           screenshot_url: "",
-          tags: []
+          tags: [],
+          strategy_id: "none",
         });
       }
     }
@@ -133,6 +167,7 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
     if (!user) return;
 
     let error;
+    const strategyIdToSave = values.strategy_id === "none" ? null : values.strategy_id;
 
     if (tradeToEdit) {
       // GÜNCELLEME (UPDATE)
@@ -140,6 +175,7 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
       const res = await (supabase.from("trades") as any)
         .update({
           account_id: values.account_id,
+          strategy_id: strategyIdToSave,
           pair: values.pair.toUpperCase(),
           direction: values.direction,
           status: values.status,
@@ -156,6 +192,7 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
       const res = await (supabase.from("trades") as any).insert({
         user_id: user.id,
         account_id: values.account_id,
+        strategy_id: strategyIdToSave,
         pair: values.pair.toUpperCase(),
         direction: values.direction,
         status: values.status,
@@ -226,6 +263,50 @@ export function TradeDialog({ onTradeAdded, tradeToEdit }: TradeDialogProps) {
                 </FormItem>
               )}
             />
+
+            {/* STRATEJİ SEÇİMİ */}
+            <FormField
+              control={form.control}
+              name="strategy_id"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Strateji (Opsiyonel)</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Strateji Seçin" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="none">Strateji Yok</SelectItem>
+                      {strategies.map((strat) => (
+                        <SelectItem key={strat.id} value={strat.id}>
+                          {strat.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* STRATEJİ KURALLARI (CHECKLIST) */}
+            {selectedStrategyRules.length > 0 && (
+              <Card className="bg-blue-50 border-blue-200">
+                <CardContent className="p-3 space-y-2">
+                  <div className="text-xs font-bold text-blue-700 mb-2">STRATEJİ KURALLARI</div>
+                  {selectedStrategyRules.map((rule) => (
+                    <div key={rule.id} className="flex items-start gap-2">
+                      <div className="mt-0.5">
+                        <input type="checkbox" className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
+                      </div>
+                      <span className="text-sm text-gray-700">{rule.rule_text}</span>
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
 
             {/* PARİTE */}
             <FormField

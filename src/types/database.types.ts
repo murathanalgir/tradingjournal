@@ -34,12 +34,59 @@ export interface Database {
           currency?: string
         }
       }
+      strategies: {
+        Row: {
+          id: string
+          user_id: string
+          name: string
+          description: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id?: string
+          name: string
+          description?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          name?: string
+          description?: string | null
+          created_at?: string
+        }
+      }
+      strategy_rules: {
+        Row: {
+          id: string
+          strategy_id: string
+          rule_text: string
+          order_index: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          strategy_id: string
+          rule_text: string
+          order_index?: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          strategy_id?: string
+          rule_text?: string
+          order_index?: number
+          created_at?: string
+        }
+      }
       trades: {
         Row: {
           id: string
           created_at: string
           user_id: string
           account_id: string
+          strategy_id: string | null // Yeni alan
           pair: string
           direction: 'LONG' | 'SHORT'
           status: 'OPEN' | 'CLOSED'
@@ -59,6 +106,7 @@ export interface Database {
           created_at?: string
           user_id?: string
           account_id: string
+          strategy_id?: string | null // Yeni alan
           pair: string
           direction: 'LONG' | 'SHORT'
           status?: 'OPEN' | 'CLOSED'
@@ -72,11 +120,11 @@ export interface Database {
           notes?: string | null
           screenshot_url?: string | null
           tags: string[] | null 
-
         }
         Update: {
           // Güncelleme yaparken tüm alanlar opsiyoneldir
           id?: string
+          strategy_id?: string | null // Yeni alan
           pair?: string
           direction?: 'LONG' | 'SHORT'
           status?: 'OPEN' | 'CLOSED'

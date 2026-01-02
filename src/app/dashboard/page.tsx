@@ -9,6 +9,7 @@ import { TradeList } from "@/components/trade-list";
 import { ChartsSection } from "@/components/charts-section"; // Yeni import
 import { CalendarView } from "@/components/calendar-view";
 import { CsvImporter } from "@/components/csv-importer";
+import { PositionSizeCalculator } from "@/components/position-size-calculator";
 import { UserNav } from "@/components/user-nav";
 import { BarChart3 } from "lucide-react";
 import Link from "next/link";
@@ -44,6 +45,12 @@ export default function DashboardPage() {
           >
             Analizler
           </Link>
+          <Link
+            href="/strategies"
+            className="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+          >
+            Stratejiler
+          </Link>
         </nav>
 
         {/* Sağ Taraftaki Kullanıcı Menüsü */}
@@ -62,6 +69,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex gap-2 w-full md:w-auto">
+            <PositionSizeCalculator />
             <CsvImporter onImportComplete={handleTradeAdded} />
             <TradeDialog onTradeAdded={handleTradeAdded} />
           </div>

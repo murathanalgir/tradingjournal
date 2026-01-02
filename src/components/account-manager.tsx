@@ -4,151 +4,153 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { Plus, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-// Tip tanımlarımızı genişletiyoruz
-type AccountWithPnL = {
+// Tip tanımını basit tutalım
+type Account = {
   id: string;
   name: string;
   currency: string;
-  trades: { pnl: number | null }[]; // İlişkili işlemlerden gelen pnl verisi
 };
 
 export function AccountManager() {
-  const [accounts, setAccounts] = useState<AccountWithPnL[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [accounts, setAccounts] = useState<Account[]>([]);
+  const [selectedAccount, setSelectedAccount] = useState<string>("");
+  const [open, setOpen] = useState(false);
   const [newAccountName, setNewAccountName] = useState("");
-  const [isOpen, setIsOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  // Listeyi yenileme fonksiyonu
-  const fetchAccounts = async () => {
-    // Hesapları çekerken, ilişkili 'trades' tablosundan sadece 'pnl' sütununu da istiyoruz.
-    const { data, error } = await supabase
-      .from("accounts")
-      .select(`
-        *,
-        trades (
-          pnl
-        )
-      `)
-      .order("created_at", { ascending: true });
-
-    if (error) {
-      console.error("Hata:", error);
-    } else {
-      // Supabase'den gelen veriyi tipimize uygun hale getiriyoruz
-      setAccounts(data as unknown as AccountWithPnL[]);
-    }
-    setLoading(false);
-  };
-
+  // Hesapları Yükle
   useEffect(() => {
     fetchAccounts();
   }, []);
 
-  // Hesap Ekleme
-  const handleCreateAccount = async () => {
-    if (!newAccountName) return;
+  const fetchAccounts = async () => {
     const { data: { user } } = await supabase.auth.getUser();
-
     if (!user) return;
 
-    const { error } = await supabase.from("accounts").insert({
-      name: newAccountName,
-      user_id: user.id,
-      currency: "USD",
-    });
+    const { data } = await supabase
+      .from("accounts")
+      .select("*")
+      .order("created_at", { ascending: true });
 
-    if (!error) {
-      setNewAccountName("");
-      setIsOpen(false);
-      fetchAccounts();
+    if (data) {
+      setAccounts(data);
+      // Eğer hiç seçim yapılmadıysa ilk hesabı seç
+      if (data.length > 0 && !selectedAccount) {
+        setSelectedAccount(data[0].id);
+      }
     }
   };
 
-  // Bakiyeyi Hesaplayan Yardımcı Fonksiyon
-  const calculateBalance = (trades: { pnl: number | null }[] | null | undefined) => {
-    // Eğer trades "yoksa" veya bir dizi değilse, bakiye 0'dır.
-    if (!trades || !Array.isArray(trades)) return 0;
-    
-    return trades.reduce((sum, trade) => sum + (trade.pnl || 0), 0);
+  // Yeni Hesap Ekle
+  const handleAddAccount = async () => {
+    if (!newAccountName.trim()) return;
+    setLoading(true);
+
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      // --- DÜZELTME BURADA ---
+      // TypeScript hatasını önlemek için 'as any' kullanıyoruz.
+      const { error } = await supabase.from("accounts").insert([
+        {
+          name: newAccountName,
+          user_id: user.id,
+          currency: "USD",
+        }
+      ] as any); 
+
+      if (error) throw error;
+
+      await fetchAccounts();
+      setNewAccountName("");
+      setOpen(false);
+    } catch (error: any) {
+      alert("Hesap eklenirken hata: " + error.message);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-bold tracking-tight">Hesaplarım</h2>
-        
-        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm">
-              <Plus className="mr-2 h-4 w-4" /> Yeni Hesap Ekle
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Yeni Borsa/Cüzdan Hesabı</DialogTitle>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid gap-2">
-                <Label htmlFor="name">Hesap Adı</Label>
-                <Input
-                  id="name"
-                  placeholder="Örn: Binance Futures"
-                  value={newAccountName}
-                  onChange={(e) => setNewAccountName(e.target.value)}
-                />
-              </div>
-              <Button onClick={handleCreateAccount}>Oluştur</Button>
-            </div>
-          </DialogContent>
-        </Dialog>
+    <div className="flex items-center gap-4 p-4 bg-white rounded-lg border shadow-sm dark:bg-gray-950 dark:border-gray-800">
+      <div className="flex items-center gap-2">
+        <div className="p-2 bg-blue-100 text-blue-600 rounded-full dark:bg-blue-900/30">
+          <Wallet className="w-5 h-5" />
+        </div>
+        <div className="flex flex-col">
+          <span className="text-xs text-muted-foreground font-medium">Aktif Hesap</span>
+          
+          <Select value={selectedAccount} onValueChange={setSelectedAccount}>
+            <SelectTrigger className="w-[180px] h-8 border-none shadow-none p-0 focus:ring-0 font-bold text-lg">
+              <SelectValue placeholder="Hesap Seç" />
+            </SelectTrigger>
+            <SelectContent>
+              {accounts.map((acc) => (
+                <SelectItem key={acc.id} value={acc.id}>
+                  {acc.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-4">
-        {loading ? (
-          <p className="text-sm text-gray-500">Yükleniyor...</p>
-        ) : accounts.length === 0 ? (
-          <div className="col-span-full rounded-lg border border-dashed p-8 text-center text-gray-500">
-            Henüz hiç hesap eklemediniz.
-          </div>
-        ) : (
-          accounts.map((account) => {
-            const balance = calculateBalance(account.trades);
-            
-            return (
-              <Card key={account.id} className="hover:bg-gray-50 transition-colors">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">
-                    {account.name}
-                  </CardTitle>
-                  <Wallet className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                  <div className={`text-2xl font-bold ${balance >= 0 ? "text-green-600" : "text-red-600"}`}>
-                    {/* Para birimi formatlama */}
-                    {new Intl.NumberFormat("en-US", {
-                      style: "currency",
-                      currency: "USD",
-                    }).format(balance)}
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Toplam PnL
-                  </p>
-                </CardContent>
-              </Card>
-            );
-          })
-        )}
+      <div className="ml-auto">
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogTrigger asChild>
+            <Button variant="outline" size="sm" className="gap-2">
+              <Plus className="w-4 h-4" />
+              Yeni Hesap
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-[425px]">
+            <DialogHeader>
+              <DialogTitle>Yeni Portföy Hesabı</DialogTitle>
+              <DialogDescription>
+                Farklı borsalar veya stratejiler için ayrı hesaplar oluşturun.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="grid gap-4 py-4">
+              <div className="grid grid-cols-4 items-center gap-4">
+                <Label htmlFor="name" className="text-right">
+                  Hesap Adı
+                </Label>
+                <Input
+                  id="name"
+                  value={newAccountName}
+                  onChange={(e) => setNewAccountName(e.target.value)}
+                  placeholder="Örn: Binance Vadeli"
+                  className="col-span-3"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button onClick={handleAddAccount} disabled={loading}>
+                {loading ? "Ekleniyor..." : "Oluştur"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

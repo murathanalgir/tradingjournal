@@ -19,6 +19,7 @@ import { useTranslations } from "next-intl";
 export default function DashboardPage() {
   const t = useTranslations("Dashboard");
   const [refreshKey, setRefreshKey] = useState(0);
+  const [selectedAccountId, setSelectedAccountId] = useState<string>("");
 
   const handleTradeAdded = () => {
     setRefreshKey((prev) => prev + 1);
@@ -82,22 +83,31 @@ export default function DashboardPage() {
         </div>
 
         {/* Diğer Bileşenler Aynen Kalıyor */}
-        <AccountManager />
-        <ChartsSection refreshTrigger={refreshKey} />
+        <AccountManager 
+          selectedAccountId={selectedAccountId}
+          onAccountChange={setSelectedAccountId}
+        />
+        
+        {/* Account ID var ise componentleri render et, yoksa bekle (veya boş göster) */}
+        {selectedAccountId && (
+          <>
+            <ChartsSection refreshTrigger={refreshKey} selectedAccountId={selectedAccountId} />
 
-        <div className="grid gap-4">
-          <h3 className="text-lg font-semibold leading-none tracking-tight">
-            {t("performanceCalendar")}
-          </h3>
-          <CalendarView refreshTrigger={refreshKey} />
-        </div>
+            <div className="grid gap-4">
+              <h3 className="text-lg font-semibold leading-none tracking-tight">
+                {t("performanceCalendar")}
+              </h3>
+              <CalendarView refreshTrigger={refreshKey} selectedAccountId={selectedAccountId} />
+            </div>
 
-        <div className="rounded-lg border bg-card text-card-foreground shadow-sm p-6">
-          <h3 className="text-lg font-semibold leading-none tracking-tight mb-6">
-            {t("tradeHistory")}
-          </h3>
-          <TradeList refreshTrigger={refreshKey} />
-        </div>
+            <div className="rounded-lg border bg-card text-card-foreground shadow-sm p-6">
+              <h3 className="text-lg font-semibold leading-none tracking-tight mb-6">
+                {t("tradeHistory")}
+              </h3>
+              <TradeList refreshTrigger={refreshKey} selectedAccountId={selectedAccountId} />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

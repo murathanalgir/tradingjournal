@@ -67,7 +67,13 @@ type TradeWithAccount = {
   tags: string[] | null;
 };
 
-export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
+export function TradeList({ 
+  refreshTrigger, 
+  selectedAccountId 
+}: { 
+  refreshTrigger?: number;
+  selectedAccountId: string;
+}) {
   const t = useTranslations("TradeList");
   const tCommon = useTranslations("Common");
   const locale = useLocale();
@@ -81,10 +87,13 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
   const [searchQuery, setSearchQuery] = useState<string>("");
 
   useEffect(() => {
-    fetchTrades();
-  }, [refreshTrigger]);
+    if (selectedAccountId) {
+      fetchTrades();
+    }
+  }, [refreshTrigger, selectedAccountId]);
 
   const fetchTrades = async () => {
+    setLoading(true);
     const { data, error } = await supabase
       .from("trades")
       .select(
@@ -96,6 +105,7 @@ export function TradeList({ refreshTrigger }: { refreshTrigger?: number }) {
         )
       `
       )
+      .eq("account_id", selectedAccountId) // FİLTRELEME BURADA
       .order("created_at", { ascending: false });
 
     if (error) console.error("Error:", error);

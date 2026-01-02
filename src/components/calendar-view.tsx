@@ -25,7 +25,13 @@ type DailyPnL = {
   count: number; // O gün kaç işlem yapıldı?
 };
 
-export function CalendarView({ refreshTrigger }: { refreshTrigger: number }) {
+export function CalendarView({ 
+  refreshTrigger,
+  selectedAccountId
+}: { 
+  refreshTrigger: number;
+  selectedAccountId: string;
+}) {
   const t = useTranslations("CalendarView");
   const locale = useLocale();
   const dateLocale = locale === "tr" ? tr : enUS;
@@ -36,8 +42,10 @@ export function CalendarView({ refreshTrigger }: { refreshTrigger: number }) {
 
   // Verileri çek ve günlere göre grupla
   useEffect(() => {
-    fetchMonthData();
-  }, [currentDate, refreshTrigger]);
+    if (selectedAccountId) {
+      fetchMonthData();
+    }
+  }, [currentDate, refreshTrigger, selectedAccountId]);
 
   const fetchMonthData = async () => {
     setLoading(true);
@@ -51,6 +59,8 @@ export function CalendarView({ refreshTrigger }: { refreshTrigger: number }) {
       .from("trades")
       .select("created_at, pnl, status")
       .eq("status", "CLOSED")
+      .eq("account_id", selectedAccountId) // HESAP FİLTRESİ
+
       .gte("created_at", start.toISOString())
       .lte("created_at", end.toISOString());
 

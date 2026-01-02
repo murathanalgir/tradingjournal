@@ -33,7 +33,13 @@ type ChartData = {
   totalPnl: number;
 };
 
-export function ChartsSection({ refreshTrigger }: { refreshTrigger: number }) {
+export function ChartsSection({ 
+  refreshTrigger,
+  selectedAccountId
+}: { 
+  refreshTrigger: number;
+  selectedAccountId: string;
+}) {
   const t = useTranslations("ChartsSection");
   const locale = useLocale();
   const dateLocale = locale === "tr" ? tr : enUS;
@@ -43,8 +49,10 @@ export function ChartsSection({ refreshTrigger }: { refreshTrigger: number }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    calculateChartData();
-  }, [refreshTrigger]);
+    if (selectedAccountId) {
+      calculateChartData();
+    }
+  }, [refreshTrigger, selectedAccountId]);
 
   const calculateChartData = async () => {
     // Sadece KAPALI işlemleri çekiyoruz, çünkü açık işlemin PnL'i kesinleşmemiştir.
@@ -52,9 +60,12 @@ export function ChartsSection({ refreshTrigger }: { refreshTrigger: number }) {
       .from("trades")
       .select("pnl, created_at, status")
       .eq("status", "CLOSED")
+      .eq("account_id", selectedAccountId) // HESAP FİLTRESİ
       .order("created_at", { ascending: true }); // Eskiden yeniye sırala ki çizgi doğru gitsin
 
     if (!data || data.length === 0) {
+      setLineData([]); // Veri yoksa temize çek
+      setWinLossData([]);
       setLoading(false);
       return;
     }

@@ -31,10 +31,16 @@ type Account = {
   currency: string;
 };
 
-export function AccountManager() {
+export function AccountManager({
+  selectedAccountId,
+  onAccountChange,
+}: {
+  selectedAccountId: string;
+  onAccountChange: (id: string) => void;
+}) {
   const t = useTranslations("AccountManager");
   const [accounts, setAccounts] = useState<Account[]>([]);
-  const [selectedAccount, setSelectedAccount] = useState<string>("");
+  // const [selectedAccount, setSelectedAccount] = useState<string>(""); // Artık prop'tan geliyor
   const [open, setOpen] = useState(false);
   const [newAccountName, setNewAccountName] = useState("");
   const [loading, setLoading] = useState(false);
@@ -43,6 +49,10 @@ export function AccountManager() {
   useEffect(() => {
     fetchAccounts();
   }, []);
+
+  // Seçili hesap değiştiğinde (veya ilk yüklendiğinde) üst bileşeni haberdar et
+  // Ancak burada selectedAccountId zaten prop olarak geliyor.
+  // Biz sadece yükleme sonrası İLK hesabı seçtirmek istiyorsak:
 
   const fetchAccounts = async () => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -55,9 +65,9 @@ export function AccountManager() {
 
     if (data) {
       setAccounts(data as Account[]);
-      // Eğer hiç seçim yapılmadıysa ilk hesabı seç
-      if (data.length > 0 && !selectedAccount) {
-        setSelectedAccount((data as Account[])[0].id);
+      // Eğer hiç seçim yapılmadıysa (veya geçerli değilse) ilk hesabı seç
+      if (data.length > 0 && !selectedAccountId) {
+        onAccountChange((data as Account[])[0].id);
       }
     }
   };
@@ -102,7 +112,7 @@ export function AccountManager() {
         <div className="flex flex-col">
           <span className="text-xs text-muted-foreground font-medium">{t("activeAccount")}</span>
           
-          <Select value={selectedAccount} onValueChange={setSelectedAccount}>
+          <Select value={selectedAccountId} onValueChange={onAccountChange}>
             <SelectTrigger className="w-[180px] h-8 border-none shadow-none p-0 focus:ring-0 font-bold text-lg">
               <SelectValue placeholder={t("selectAccount")} />
             </SelectTrigger>
